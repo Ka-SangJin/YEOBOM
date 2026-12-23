@@ -268,6 +268,6 @@ app.use((error, req, res, next) => {
 app.use('/api/observation-stats', observationsRouter)
 app.use('/api/price-search', priceSearchRouter)
 
-app.listen(port, '127.0.0.1', () => {
+app.listen(port, process.env.HOST || '127.0.0.1', () => {
   console.log(`FairPrice API: http://127.0.0.1:${port}`)
 })
