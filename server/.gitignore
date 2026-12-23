@@ -1,0 +1,7 @@
+node_modules/
+.env
+.model-cache/
+
+.price-index/*
+!.price-index/catalog.json
+!.price-index/vectors.f32

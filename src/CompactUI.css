@@ -1,0 +1,291 @@
+.compact-app .hero {
+  padding-top: 24px;
+  padding-bottom: 19px;
+}
+.compact-feature-grid {
+  align-items: start;
+  gap: 14px;
+}
+.compact-app .compact-upload {
+  padding: 18px;
+  text-align: left;
+  justify-content: start;
+  min-height: 0;
+  gap: 11px;
+}
+.compact-upload-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.compact-upload-heading .feature-icon {
+  margin: 0;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+}
+.compact-upload-heading h2 {
+  font-size: 20px;
+  margin: 0 0 3px;
+  line-height: 1.3;
+}
+.compact-upload-heading p {
+  font-size: 13px;
+  margin: 0;
+  color: #64748b;
+}
+.compact-upload .preview {
+  width: 100%;
+  margin: 6px 0;
+}
+.compact-upload .preview img {
+  max-height: 190px;
+  object-fit: contain;
+}
+.compact-upload .photo-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.compact-upload .photo-actions .upload-button {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: normal;
+}
+.compact-upload .photo-actions .upload-button svg {
+  flex-shrink: 0;
+}
+.compact-scan-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compact-scan-actions .analyze-button {
+  width: auto;
+  flex: 1 1 170px;
+  margin: 0;
+  min-height: 44px;
+}
+.compact-scan-actions .remove-button {
+  width: auto;
+  margin: 0;
+  padding: 10px 9px;
+}
+.compact-photo-details,
+.compact-scan-details {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #dbe3ea;
+  border-radius: 9px;
+  background: #fff;
+}
+.compact-photo-details summary,
+.compact-scan-details summary {
+  cursor: pointer;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 12px;
+}
+.compact-scan-result {
+  width: 100%;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+}
+.compact-scan-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #166534;
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+.compact-scan-status svg { flex-shrink: 0; }
+.compact-scan-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0 12px;
+  color: #065f46;
+  font-size: 13px;
+}
+.compact-scan-total strong { font-size: 23px; }
+.compact-scan-details .analysis-result {
+  padding: 0 12px 12px;
+  margin: 0;
+  border: 0;
+  width: 100%;
+}
+.compact-scan-details .result-item {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.compact-verify-notice {
+  margin: 9px 0 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.compact-scan-result .warning-message { margin-bottom: 8px; }
+.compact-reference .comparison-item { padding: 13px; margin-bottom: 10px; }
+.compact-reference .comparison-prices {
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+.compact-observation {
+  width: 100%;
+  margin: 10px 0 0;
+  text-align: left;
+  border: 1px solid #d1fae5;
+  border-radius: 10px;
+  background: #f0fdf4;
+}
+.compact-observation summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  padding: 11px;
+  list-style: none;
+}
+.compact-observation summary::-webkit-details-marker { display: none; }
+.compact-observation-title {
+  color: #166534;
+  font-weight: 650;
+  font-size: 13px;
+}
+.compact-observation-range {
+  color: #065f46;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.compact-observation-meta {
+  color: #64748b;
+  font-size: 12px;
+}
+.compact-observation-caution {
+  color: #92400e;
+  font-size: 11px;
+}
+.compact-open-label {
+  color: #047857;
+  font-size: 12px;
+  font-weight: 650;
+  margin-top: 2px;
+}
+.compact-open-label::after { content: ' ▾'; }
+.compact-observation[open] .compact-open-label::after { content: ' ▴'; }
+.compact-observation > .observation-section {
+  border-top: 1px solid #d1fae5;
+  margin: 0;
+  padding: 10px;
+}
+.compact-observation > .observation-section > h3 { display: none; }
+.compact-reference .compact-ai-search {
+  margin-top: 12px;
+  padding-top: 9px;
+}
+.compact-ai-search .analyze-button {
+  margin-top: 5px;
+  font-size: 14px;
+  min-height: 42px;
+}
+@media (max-width: 480px) {
+  .compact-app .hero {
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+  .compact-app .hero h1 { font-size: 27px; }
+  .compact-app .hero p { font-size: 14px; }
+  .compact-app .compact-upload { padding: 14px; }
+  .compact-upload-heading h2 { font-size: 18px; }
+  .compact-scan-total strong { font-size: 20px; }
+  .compact-reference .comparison-item { padding: 11px; }
+}
+@media (max-width: 350px) {
+  .compact-upload .photo-actions { grid-template-columns: 1fr; }
+}
+
+.fairprice-comparison-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.fairprice-comparison-grid.is-waiting {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compact-app .comparison-panel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.compact-app .comparison-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.compact-app .comparison-title svg {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.compact-app .compact-reference .comparison-title svg {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.compact-app .comparison-title h2 {
+  font-size: 18px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.compact-app .comparison-title + p:last-child {
+  margin: 0;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+}
+
+@media (max-width: 768px) {
+  .fairprice-comparison-grid.is-waiting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compact-app .comparison-panel {
+    padding: 16px;
+  }
+}
