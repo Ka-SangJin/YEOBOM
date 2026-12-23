@@ -41,13 +41,30 @@ export type ReportAdvice = {
   messageTranslation: string
 }
 
-export type AdviceItem = {
-  name: string
-  menuName: string
-  menuPrice: number
-  receiptPrice: number
-  quantity: number | null
-}
+export type AdviceItem =
+  | {
+      kind: 'higher'
+      name: string
+      menuName: string
+      menuPrice: number
+      receiptPrice: number
+      quantity: number | null
+    }
+  | {
+      kind: 'arithmetic'
+      name: string
+      quantity: number
+      unitPrice: number
+      expectedTotal: number
+      printedTotal: number
+    }
+  | {
+      kind: 'weight'
+      name: string
+      menuName: string
+      menuPer100g: number | null
+      receiptPer100g: number | null
+    }
 
 export function adviceRequestKey(currency: string | null, items: AdviceItem[], locale: string) {
   const base = locale.split('-')[0]

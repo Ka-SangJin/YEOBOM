@@ -610,21 +610,71 @@ function ReadyComparison({
     )
   }
 
-  const adviceItems: AdviceItem[] = higher.flatMap(({ result, index }) => {
-    if (result.menuPrice === null || result.receiptPrice === null) return []
-    const selectedIndex = selectedMenuIndex(index)
-    const menuItem = selectedIndex === null ? null : menu.items[selectedIndex]
-    if (!menuItem) return []
-    return [
-      {
-        name: receipt.items[index].name,
-        menuName: menuItem.name,
-        menuPrice: result.menuPrice,
-        receiptPrice: result.receiptPrice,
-        quantity: (receipt.items[index].quantity ?? 0) > 0 ? receipt.items[index].quantity : null,
-      },
-    ]
-  })
+  const adviceItems: AdviceItem[] = [
+    ...higher.flatMap<AdviceItem>(({ result, index }) => {
+      if (result.menuPrice === null || result.receiptPrice === null) {
+        return []
+      }
+
+      const selectedIndex = selectedMenuIndex(index)
+      const menuItem = selectedIndex === null ? null : menu.items[selectedIndex]
+
+      if (!menuItem) return []
+
+      return [
+        {
+          kind: 'higher',
+          name: receipt.items[index].name,
+          menuName: menuItem.name,
+          menuPrice: result.menuPrice,
+          receiptPrice: result.receiptPrice,
+          quantity: (receipt.items[index].quantity ?? 0) > 0 ? receipt.items[index].quantity : null,
+        },
+      ]
+    }),
+
+    ...review.flatMap<AdviceItem>(({ index }) => {
+      const receiptItem = receipt.items[index]
+      const arithmetic = receiptArithmeticConflict(receiptItem)
+
+      if (arithmetic) {
+        return [
+          {
+            kind: 'arithmetic',
+            name: receiptItem.name,
+            quantity: arithmetic.quantity,
+            unitPrice: arithmetic.unitPrice,
+            expectedTotal: arithmetic.expected,
+            printedTotal: arithmetic.printed,
+          },
+        ]
+      }
+
+      if (
+        feeRows.some((row) => row.index === index) ||
+        selectedMenuIndex(index) !== null ||
+        index in effectiveChoices
+      ) {
+        return []
+      }
+
+      const menuItem = findNamedUnitMismatch(receiptItem.name, menu.items)
+
+      if (!menuItem) return []
+
+      const weight = getWeightReference(index)
+
+      return [
+        {
+          kind: 'weight',
+          name: receiptItem.name,
+          menuName: menuItem.name,
+          menuPer100g: weight?.menuPer100g ?? null,
+          receiptPer100g: weight?.receiptPer100g ?? null,
+        },
+      ]
+    }),
+  ]
 
   // Export only the advice generated for the SAME prices, choices and language.
   // Old or still-loading advice is not included in a saved report.
@@ -764,7 +814,7 @@ function ReadyComparison({
         <p className="fp-summary-note">{t('comparisonNotice')}</p>
       </div>
 
-      {higher.length > 0 && (
+      {adviceItems.length > 0 && (
         <PriceAdvicePanel
           currency={receipt.currency}
           items={adviceItems}
