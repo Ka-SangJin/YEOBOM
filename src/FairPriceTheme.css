@@ -1431,3 +1431,66 @@
     font-size: 10px;
   }
 }
+
+.fp-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fp-auth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fp-auth-button {
+  padding: 9px 13px;
+  border: 1px solid #dce3e8;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fp-auth-button:hover {
+  background: #f1f5f9;
+}
+
+.fp-auth-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.fp-auth-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fp-auth-error {
+  padding: 12px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .fp-auth-name {
+    max-width: 80px;
+  }
+
+  .fp-auth-button {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}

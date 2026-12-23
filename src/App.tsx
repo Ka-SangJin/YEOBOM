@@ -8,6 +8,8 @@ import { normalizeCurrency } from './currency-normalization'
 import type { ScanResult } from './comparison'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { supabase } from './supabase'
+import type { User } from '@supabase/supabase-js'
 import {
   ShieldCheck,
   ArrowLeft,
@@ -420,6 +422,33 @@ const homeModes = [
   { id: 'compare', Icon: ShieldCheck, title: 'homeCompareTitle', description: 'homeCompareDesc' },
 ] as const
 
+const AUTH_TEXT = {
+  ko: {
+    login: 'Google 로그인',
+    logout: '로그아웃',
+    account: '내 계정',
+    error: '인증에 실패했습니다. 다시 시도해 주세요.',
+  },
+  en: {
+    login: 'Sign in with Google',
+    logout: 'Sign out',
+    account: 'My account',
+    error: 'Authentication failed. Please try again.',
+  },
+  ja: {
+    login: 'Googleでログイン',
+    logout: 'ログアウト',
+    account: 'マイアカウント',
+    error: '認証に失敗しました。もう一度お試しください。',
+  },
+  zh: {
+    login: '使用 Google 登录',
+    logout: '退出登录',
+    account: '我的账户',
+    error: '身份验证失败，请重试。',
+  },
+}
+
 function App() {
   const { t, i18n } = useTranslation()
   const language = useFairPriceLanguage(i18n)
@@ -432,6 +461,70 @@ function App() {
   const [comparisonView, setComparisonView] = useState<'comparison' | 'region'>('comparison')
   const [demoOpen, setDemoOpen] = useState(false)
 
+  const [user, setUser] = useState<User | null>(null)
+const [authReady, setAuthReady] = useState(false)
+const [authBusy, setAuthBusy] = useState(false)
+const [authError, setAuthError] = useState(false)
+
+const authText =
+  AUTH_TEXT[language as keyof typeof AUTH_TEXT] ?? AUTH_TEXT.en
+
+const fullName = user?.user_metadata?.full_name
+
+const displayName =
+  typeof fullName === 'string' && fullName.trim()
+    ? fullName
+    : user?.email ?? authText.account
+
+useEffect(() => {
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    setUser(session?.user ?? null)
+    setAuthReady(true)
+  })
+
+  return () => subscription.unsubscribe()
+}, [])
+
+async function loginWithGoogle() {
+  setAuthBusy(true)
+  setAuthError(false)
+
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      },
+    })
+
+    if (error) throw error
+  } catch (error) {
+    console.error('Google login failed:', error)
+    setAuthError(true)
+  } finally {
+    setAuthBusy(false)
+  }
+}
+
+async function logout() {
+  setAuthBusy(true)
+  setAuthError(false)
+
+  try {
+    const { error } = await supabase.auth.signOut({
+      scope: 'local',
+    })
+
+    if (error) throw error
+  } catch (error) {
+    console.error('Logout failed:', error)
+    setAuthError(true)
+  } finally {
+    setAuthBusy(false)
+  }
+}
   function openMode(next: Mode) {
     if (next !== mode || home) setActiveCamera(null)
     setMode(next)
@@ -475,19 +568,50 @@ function App() {
             </div>
           </button>
 
-          <div className="language-selector">
-            <Globe size={19} />
-            <select
-              aria-label={t('langPicker')}
-              value={language}
-              onChange={(event) => setFairPriceLanguage(i18n, event.target.value)}
-            >
-              <option value="ko">한국어</option>
-              <option value="en">English</option>
-              <option value="ja">日本語</option>
-              <option value="zh">简体中文</option>
-            </select>
-          </div>
+          <div className="fp-header-actions">
+  <div className="language-selector">
+    <Globe size={19} />
+    <select
+      aria-label={t('langPicker')}
+      value={language}
+      onChange={(event) => setFairPriceLanguage(i18n, event.target.value)}
+    >
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="zh">简体中文</option>
+    </select>
+  </div>
+
+  {authReady && (
+    <div className="fp-auth">
+      {user ? (
+        <>
+          <span className="fp-auth-name" title={displayName}>
+            {displayName}
+          </span>
+          <button
+            type="button"
+            className="fp-auth-button"
+            onClick={logout}
+            disabled={authBusy}
+          >
+            {authText.logout}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="fp-auth-button"
+          onClick={loginWithGoogle}
+          disabled={authBusy}
+        >
+          {authText.login}
+        </button>
+      )}
+    </div>
+  )}
+</div>
         </div>
       </header>
 
