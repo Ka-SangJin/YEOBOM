@@ -7,9 +7,16 @@ type ReceiptNumbers = {
 
 export function receiptArithmeticConflict(item: ReceiptNumbers) {
   const { quantity, unitPrice, lineTotal } = item
-  if (quantity === null || quantity <= 0 || !Number.isFinite(quantity) ||
-      unitPrice === null || !Number.isFinite(unitPrice) ||
-      lineTotal === null || !Number.isFinite(lineTotal)) return null
+  if (
+    quantity === null ||
+    quantity <= 0 ||
+    !Number.isFinite(quantity) ||
+    unitPrice === null ||
+    !Number.isFinite(unitPrice) ||
+    lineTotal === null ||
+    !Number.isFinite(lineTotal)
+  )
+    return null
 
   // Match comparePrices' per-unit tolerance. Never silently correct a price.
   if (Math.abs(unitPrice - lineTotal / quantity) <= 0.01) return null
@@ -26,7 +33,9 @@ function normalizeBase(name: string) {
 // stated unit is not assumed to have a different serving size.
 export function explicitServingUnit(name: string): Unit | null {
   const source = name.normalize('NFKC').trim()
-  const match = source.match(/(?:\(\s*(\d+(?:\.\d+)?\s*(?:kg|g|그램|인분|줄|개))\s*\)|\s*(\d+(?:\.\d+)?\s*(?:kg|g|그램|인분|줄|개)))$/i)
+  const match = source.match(
+    /(?:\(\s*(\d+(?:\.\d+)?\s*(?:kg|g|그램|인분|줄|개))\s*\)|\s*(\d+(?:\.\d+)?\s*(?:kg|g|그램|인분|줄|개)))$/i,
+  )
   if (match && match.index !== undefined) {
     const token = (match[1] ?? match[2]).match(/^(\d+(?:\.\d+)?)\s*(kg|g|그램|인분|줄|개)$/i)
     const base = normalizeBase(source.slice(0, match.index))
@@ -45,7 +54,7 @@ export function explicitServingUnit(name: string): Unit | null {
   if (!size || size.index === undefined) return null
   const base = normalizeBase(source.slice(0, size.index))
   const raw = (size[1] ?? size[2] ?? size[3]).toLowerCase()
-  const value = ({ 소: 'small', 중: 'medium', 대: 'large' } as Record<string,string>)[raw] ?? raw
+  const value = ({ 소: 'small', 중: 'medium', 대: 'large' } as Record<string, string>)[raw] ?? raw
   return base ? { kind: 'size', value, base } : null
 }
 
@@ -59,14 +68,17 @@ export function explicitServingConflict(a: string, b: string): boolean {
 }
 
 export function findNamedUnitMismatch<T extends { name: string }>(
-  receiptName: string, menus: readonly T[],
+  receiptName: string,
+  menus: readonly T[],
 ): T | null {
   const left = explicitServingUnit(receiptName)
   if (!left) return null
-  return menus.find((menu) => {
-    const right = explicitServingUnit(menu.name)
-    return right?.base === left.base && explicitServingConflict(receiptName, menu.name)
-  }) ?? null
+  return (
+    menus.find((menu) => {
+      const right = explicitServingUnit(menu.name)
+      return right?.base === left.base && explicitServingConflict(receiptName, menu.name)
+    }) ?? null
+  )
 }
 
 export function weightPriceReference(
@@ -74,7 +86,7 @@ export function weightPriceReference(
   receiptPrice: number | null,
   menus: readonly { name: string; unitPrice: number | null }[],
   menuCurrency: string | null,
-  receiptCurrency: string | null
+  receiptCurrency: string | null,
 ) {
   if (
     !menuCurrency ||
@@ -82,7 +94,8 @@ export function weightPriceReference(
     receiptPrice === null ||
     !Number.isFinite(receiptPrice) ||
     receiptPrice < 0
-  ) return null
+  )
+    return null
 
   const left = explicitServingUnit(receiptName)
 
@@ -91,8 +104,7 @@ export function weightPriceReference(
   const candidates = menus.filter((menu) => {
     const right = explicitServingUnit(menu.name)
 
-    return right?.kind === 'weight' &&
-      right.base === left.base
+    return right?.kind === 'weight' && right.base === left.base
   })
 
   // 비교 후보가 여러 개라면 임의로 선택하지 않음
@@ -107,7 +119,8 @@ export function weightPriceReference(
     menu.unitPrice === null ||
     !Number.isFinite(menu.unitPrice) ||
     menu.unitPrice <= 0
-  ) return null
+  )
+    return null
 
   const menuGrams = Number(right.value)
   const receiptGrams = Number(left.value)
@@ -117,15 +130,15 @@ export function weightPriceReference(
     !Number.isFinite(receiptGrams) ||
     menuGrams <= 0 ||
     receiptGrams <= 0
-  ) return null
+  )
+    return null
 
-  const menuPer100g = menu.unitPrice / menuGrams * 100
-  const receiptPer100g = receiptPrice / receiptGrams * 100
+  const menuPer100g = (menu.unitPrice / menuGrams) * 100
+  const receiptPer100g = (receiptPrice / receiptGrams) * 100
   const difference = receiptPer100g - menuPer100g
-  const percent = difference / menuPer100g * 100
+  const percent = (difference / menuPer100g) * 100
 
-  if (![menuPer100g, receiptPer100g, difference, percent]
-    .every(Number.isFinite)) return null
+  if (![menuPer100g, receiptPer100g, difference, percent].every(Number.isFinite)) return null
 
   return {
     menuPer100g,
@@ -137,7 +150,7 @@ export function weightPriceReference(
 
 export function automaticAliasIndex(
   receiptName: string,
-  menus: readonly { name: string }[]
+  menus: readonly { name: string }[],
 ): number | null {
   function canonical(name: string) {
     const key = normalizeBase(name)
@@ -157,12 +170,11 @@ export function automaticAliasIndex(
 
   const candidates = menus
     .map((menu, index) => ({ menu, index }))
-    .filter(({ menu }) =>
-      canonical(menu.name) === canonical(receiptName) &&
-      !explicitServingConflict(receiptName, menu.name)
+    .filter(
+      ({ menu }) =>
+        canonical(menu.name) === canonical(receiptName) &&
+        !explicitServingConflict(receiptName, menu.name),
     )
 
-  return candidates.length === 1
-    ? candidates[0].index
-    : null
+  return candidates.length === 1 ? candidates[0].index : null
 }

@@ -111,7 +111,9 @@
   font-size: 15px;
   margin-bottom: 9px;
 }
-.compact-scan-status svg { flex-shrink: 0; }
+.compact-scan-status svg {
+  flex-shrink: 0;
+}
 .compact-scan-total {
   display: flex;
   justify-content: space-between;
@@ -121,7 +123,9 @@
   color: #065f46;
   font-size: 13px;
 }
-.compact-scan-total strong { font-size: 23px; }
+.compact-scan-total strong {
+  font-size: 23px;
+}
 .compact-scan-details .analysis-result {
   padding: 0 12px 12px;
   margin: 0;
@@ -138,8 +142,13 @@
   font-size: 12px;
   line-height: 1.5;
 }
-.compact-scan-result .warning-message { margin-bottom: 8px; }
-.compact-reference .comparison-item { padding: 13px; margin-bottom: 10px; }
+.compact-scan-result .warning-message {
+  margin-bottom: 8px;
+}
+.compact-reference .comparison-item {
+  padding: 13px;
+  margin-bottom: 10px;
+}
 .compact-reference .comparison-prices {
   margin-top: 10px;
   margin-bottom: 6px;
@@ -160,7 +169,9 @@
   padding: 11px;
   list-style: none;
 }
-.compact-observation summary::-webkit-details-marker { display: none; }
+.compact-observation summary::-webkit-details-marker {
+  display: none;
+}
 .compact-observation-title {
   color: #166534;
   font-weight: 650;
@@ -185,14 +196,20 @@
   font-weight: 650;
   margin-top: 2px;
 }
-.compact-open-label::after { content: ' ▾'; }
-.compact-observation[open] .compact-open-label::after { content: ' ▴'; }
+.compact-open-label::after {
+  content: ' ▾';
+}
+.compact-observation[open] .compact-open-label::after {
+  content: ' ▴';
+}
 .compact-observation > .observation-section {
   border-top: 1px solid #d1fae5;
   margin: 0;
   padding: 10px;
 }
-.compact-observation > .observation-section > h3 { display: none; }
+.compact-observation > .observation-section > h3 {
+  display: none;
+}
 .compact-reference .compact-ai-search {
   margin-top: 12px;
   padding-top: 9px;
@@ -207,15 +224,29 @@
     padding-top: 16px;
     padding-bottom: 12px;
   }
-  .compact-app .hero h1 { font-size: 27px; }
-  .compact-app .hero p { font-size: 14px; }
-  .compact-app .compact-upload { padding: 14px; }
-  .compact-upload-heading h2 { font-size: 18px; }
-  .compact-scan-total strong { font-size: 20px; }
-  .compact-reference .comparison-item { padding: 11px; }
+  .compact-app .hero h1 {
+    font-size: 27px;
+  }
+  .compact-app .hero p {
+    font-size: 14px;
+  }
+  .compact-app .compact-upload {
+    padding: 14px;
+  }
+  .compact-upload-heading h2 {
+    font-size: 18px;
+  }
+  .compact-scan-total strong {
+    font-size: 20px;
+  }
+  .compact-reference .comparison-item {
+    padding: 11px;
+  }
 }
 @media (max-width: 350px) {
-  .compact-upload .photo-actions { grid-template-columns: 1fr; }
+  .compact-upload .photo-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .fairprice-comparison-grid {

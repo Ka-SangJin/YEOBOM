@@ -7,15 +7,22 @@ const router = express.Router()
 const inputSchema = z.object({
   language: z.enum(['ko', 'en', 'ja', 'zh']),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  items: z.array(z.object({
-    name: z.string().trim().min(1).max(200),
-    menuName: z.string().trim().min(1).max(200),
-    menuPrice: z.number().finite().nonnegative().max(1e12),
-    receiptPrice: z.number().finite().nonnegative().max(1e12),
-    quantity: z.number().finite().positive().max(1e6).nullable(),
-  }).refine((item) => item.receiptPrice > item.menuPrice, {
-    message: 'Receipt price must exceed the menu price',
-  })).min(1).max(60),
+  items: z
+    .array(
+      z
+        .object({
+          name: z.string().trim().min(1).max(200),
+          menuName: z.string().trim().min(1).max(200),
+          menuPrice: z.number().finite().nonnegative().max(1e12),
+          receiptPrice: z.number().finite().nonnegative().max(1e12),
+          quantity: z.number().finite().positive().max(1e6).nullable(),
+        })
+        .refine((item) => item.receiptPrice > item.menuPrice, {
+          message: 'Receipt price must exceed the menu price',
+        }),
+    )
+    .min(1)
+    .max(60),
 })
 
 const outputSchema = z.object({
@@ -27,7 +34,10 @@ const outputSchema = z.object({
 })
 
 const languages = {
-  ko: 'Korean', en: 'English', ja: 'Japanese', zh: 'Simplified Chinese',
+  ko: 'Korean',
+  en: 'English',
+  ja: 'Japanese',
+  zh: 'Simplified Chinese',
 }
 
 // In-memory coalescing and short TTL prevent repeated model calls for identical

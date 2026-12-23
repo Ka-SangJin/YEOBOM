@@ -15,7 +15,9 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.scan-editor-actions > button { flex: 1 1 auto; }
+.scan-editor-actions > button {
+  flex: 1 1 auto;
+}
 .scan-editor-icon-button,
 .scan-editor-secondary,
 .scan-editor-primary,
@@ -56,7 +58,9 @@
   color: #b91c1c;
   background: transparent;
 }
-.scan-editor .compact-scan-total { padding: 0; }
+.scan-editor .compact-scan-total {
+  padding: 0;
+}
 .inline-scan-toggle {
   display: flex;
   align-items: center;
@@ -72,8 +76,13 @@
   text-align: left;
   cursor: pointer;
 }
-.inline-chevron-open { transform: rotate(180deg); }
-.scan-editor .inline-scan-toggle:disabled { opacity: 1; cursor: default; }
+.inline-chevron-open {
+  transform: rotate(180deg);
+}
+.scan-editor .inline-scan-toggle:disabled {
+  opacity: 1;
+  cursor: default;
+}
 .scan-editor .inline-name-row,
 .scan-editor .inline-value-row {
   display: flex;
@@ -83,9 +92,16 @@
   gap: 8px;
   min-width: 0;
 }
-.scan-editor .inline-name-row { margin-bottom: 6px; }
-.scan-editor .inline-value-row { min-height: 27px; }
-.scan-editor.is-editing .inline-value-row { min-height: 36px; margin-top: 4px; }
+.scan-editor .inline-name-row {
+  margin-bottom: 6px;
+}
+.scan-editor .inline-value-row {
+  min-height: 27px;
+}
+.scan-editor.is-editing .inline-value-row {
+  min-height: 36px;
+  margin-top: 4px;
+}
 .scan-editor input,
 .scan-editor select {
   min-width: 0;
@@ -109,8 +125,15 @@
   -moz-appearance: textfield;
 }
 .scan-editor input.inline-number::-webkit-inner-spin-button,
-.scan-editor input.inline-number::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.scan-editor input.inline-name { flex: 1; width: 100%; font-weight: 650; }
+.scan-editor input.inline-number::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.scan-editor input.inline-name {
+  flex: 1;
+  width: 100%;
+  font-weight: 650;
+}
 .scan-editor-hint,
 .scan-editor-warning {
   margin: 0;
@@ -118,13 +141,18 @@
   font-size: 12px;
   line-height: 1.45;
 }
-.scan-editor-warning { color: #92400e; }
+.scan-editor-warning {
+  color: #92400e;
+}
 .inline-document-settings {
   color: #475569;
   font-size: 12px;
   text-align: left;
 }
-.inline-document-settings summary { cursor: pointer; padding: 4px 0; }
+.inline-document-settings summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
 .inline-document-settings label {
   display: flex;
   justify-content: space-between;
@@ -133,8 +161,13 @@
   margin-top: 6px;
 }
 .inline-document-settings input,
-.inline-document-settings select { width: 55%; }
-.scan-editor button:disabled { opacity: .5; cursor: not-allowed; }
+.inline-document-settings select {
+  width: 55%;
+}
+.scan-editor button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .scan-editor button:focus-visible,
 .scan-editor input:focus-visible,
 .scan-editor select:focus-visible {
@@ -142,6 +175,11 @@
   outline-offset: 2px;
 }
 @media (max-width: 370px) {
-  .scan-editor input.inline-number { flex-basis: 105px; width: 105px; }
-  .scan-editor .inline-name-row { gap: 4px; }
+  .scan-editor input.inline-number {
+    flex-basis: 105px;
+    width: 105px;
+  }
+  .scan-editor .inline-name-row {
+    gap: 4px;
+  }
 }

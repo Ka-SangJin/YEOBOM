@@ -30,16 +30,16 @@
 
 ## 기술 스택
 
-| 구분 | 기술 |
-| --- | --- |
-| Frontend | React, TypeScript, Vite |
-| Backend | Node.js, Express |
-| Database | Supabase, PostgreSQL |
-| Vision AI | Google Gemini API |
-| Embedding | Multilingual E5 Small |
-| AI Runtime | Hugging Face Transformers.js |
-| Translation | Gemini API, i18next |
-| TTS | Web Speech API |
+| 구분        | 기술                         |
+| ----------- | ---------------------------- |
+| Frontend    | React, TypeScript, Vite      |
+| Backend     | Node.js, Express             |
+| Database    | Supabase, PostgreSQL         |
+| Vision AI   | Google Gemini API            |
+| Embedding   | Multilingual E5 Small        |
+| AI Runtime  | Hugging Face Transformers.js |
+| Translation | Gemini API, i18next          |
+| TTS         | Web Speech API               |
 
 ## AI 분석 방식
 
@@ -59,9 +59,9 @@ AI 임베딩과 규칙 기반 분석을 결합한
 
 ## 활용 데이터
 
-| 데이터 | 출처 |
-| --- | --- |
-| 지역별 외식비 평균 | 한국소비자원 참가격 |
+| 데이터                 | 출처                      |
+| ---------------------- | ------------------------- |
+| 지역별 외식비 평균     | 한국소비자원 참가격       |
 | 착한가격업소 등록 가격 | 행정안전부 공공데이터포털 |
 
 - 16개 지역, 8개 공식 외식비 조사 품목

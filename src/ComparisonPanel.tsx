@@ -10,14 +10,25 @@ import {
 } from './comparison'
 import PriceAdvicePanel from './PriceAdvicePanel'
 import ComparisonReportExport from './ComparisonReportExport'
-import { adviceRequestKey, type AdviceItem, type ComparisonReport, type ReportAdvice, type ReportRow } from './report-types'
+import {
+  adviceRequestKey,
+  type AdviceItem,
+  type ComparisonReport,
+  type ReportAdvice,
+  type ReportRow,
+} from './report-types'
 import { isExplicitFee } from './reference-unit-price'
 import './comparison-i18n'
 import './ComparisonPanel.css'
-import { receiptArithmeticConflict, explicitServingConflict, findNamedUnitMismatch, weightPriceReference, automaticAliasIndex, } from './comparison-review'
+import {
+  receiptArithmeticConflict,
+  explicitServingConflict,
+  findNamedUnitMismatch,
+  weightPriceReference,
+  automaticAliasIndex,
+} from './comparison-review'
 import './review-reasons-i18n'
 import './ReviewReasons.css'
-
 
 type Props = {
   menu: ScanResult | null
@@ -54,21 +65,18 @@ function ReadyComparison({
   const [choices, setChoices] = useState<Record<number, number | null>>({})
   const [rejected, setRejected] = useState<Record<number, number[]>>({})
   const [manualChoices, setManualChoices] = useState<Record<number, string>>({})
-  const [loading, setLoading] = useState(() =>
-    menu.items.length > 0 && receipt.items.some((item) => exactMenuIndex(menu, item) === null)
+  const [loading, setLoading] = useState(
+    () =>
+      menu.items.length > 0 && receipt.items.some((item) => exactMenuIndex(menu, item) === null),
   )
   const [retry, setRetry] = useState(0)
   const [error, setError] = useState(false)
   const [reportAdvice, setReportAdvice] = useState<ReportAdvice | null>(null)
-  const [manualOnly, setManualOnly] =
-  useState<Record<number, boolean>>({})
-
+  const [manualOnly, setManualOnly] = useState<Record<number, boolean>>({})
 
   function formatItemName(item: ScanItem) {
     const translated = translatedItemName(item, i18n.language)
-    return translated === item.name
-      ? item.name
-      : `${translated} (${item.name})`
+    return translated === item.name ? item.name : `${translated} (${item.name})`
   }
 
   function matchingName(item: ScanItem) {
@@ -76,69 +84,64 @@ function ReadyComparison({
   }
 
   const isFee = (item: ScanItem) =>
-  isExplicitFee(item.name) ||
-  isExplicitFee(item.translations?.ko ?? '')
+    isExplicitFee(item.name) || isExplicitFee(item.translations?.ko ?? '')
 
-const automaticMatches: Record<number, number> = {}
+  const automaticMatches: Record<number, number> = {}
 
-receipt.items.forEach((item, index) => {
-  if (
-    manualOnly[index] ||
-    isFee(item) ||
-    exactMenuIndex(menu, item) !== null
-  ) return
+  receipt.items.forEach((item, index) => {
+    if (manualOnly[index] || isFee(item) || exactMenuIndex(menu, item) !== null) return
 
-  const matched = automaticAliasIndex(item.name, menu.items)
+    const matched = automaticAliasIndex(item.name, menu.items)
 
-  if (matched !== null) {
-    automaticMatches[index] = matched
+    if (matched !== null) {
+      automaticMatches[index] = matched
+    }
+  })
+
+  const effectiveChoices = {
+    ...automaticMatches,
+    ...choices,
   }
-})
 
-const effectiveChoices = {
-  ...automaticMatches,
-  ...choices,
-}
+  function selectedMenuIndex(index: number) {
+    return index in effectiveChoices
+      ? effectiveChoices[index]
+      : exactMenuIndex(menu, receipt.items[index])
+  }
 
-function selectedMenuIndex(index: number) {
-  return index in effectiveChoices
-    ? effectiveChoices[index]
-    : exactMenuIndex(menu, receipt.items[index])
-}
+  const results = comparePrices(menu, receipt, effectiveChoices)
 
-const results = comparePrices(menu, receipt, effectiveChoices)
+  function getWeightReference(index: number) {
+    const item = receipt.items[index]
 
-function getWeightReference(index: number) {
-  const item = receipt.items[index]
+    if (
+      results[index].status !== 'unknown' ||
+      index in effectiveChoices ||
+      selectedMenuIndex(index) !== null ||
+      receiptArithmeticConflict(item)
+    )
+      return null
 
-  if (
-    results[index].status !== 'unknown' ||
-    index in effectiveChoices ||
-    selectedMenuIndex(index) !== null ||
-    receiptArithmeticConflict(item)
-  ) return null
+    return weightPriceReference(
+      item.name,
+      results[index].receiptPrice,
+      menu.items,
+      menu.currency,
+      receipt.currency,
+    )
+  }
 
-  return weightPriceReference(
-    item.name,
-    results[index].receiptPrice,
-    menu.items,
-    menu.currency,
-    receipt.currency
-  )
-}
+  const unmatched = receipt.items
+    .map((item, index) => ({ item, index }))
+    .filter(
+      ({ item, index }) =>
+        exactMenuIndex(menu, item) === null &&
+        !(index in automaticMatches) &&
+        !isFee(item) &&
+        !getWeightReference(index),
+    )
 
-const unmatched = receipt.items
-  .map((item, index) => ({ item, index }))
-  .filter(({ item, index }) =>
-    exactMenuIndex(menu, item) === null &&
-    !(index in automaticMatches) &&
-    !isFee(item) &&
-    !getWeightReference(index)
-  )
-
-const unresolved = unmatched.filter(
-  ({ index }) => !(index in choices)
-)
+  const unresolved = unmatched.filter(({ index }) => !(index in choices))
   const matchRequest = JSON.stringify({
     menuNames: menu.items.map(matchingName),
     receiptNames: unmatched.map(({ item }) => matchingName(item)),
@@ -218,18 +221,22 @@ const unresolved = unmatched.filter(
   }
 
   function selectMatch(index: number, menuIndex: number | null) {
-    if (menuIndex !== null &&
-      (!Number.isInteger(menuIndex) || !menu.items[menuIndex] ||
-        explicitServingConflict(receipt.items[index].name, menu.items[menuIndex].name))) return
+    if (
+      menuIndex !== null &&
+      (!Number.isInteger(menuIndex) ||
+        !menu.items[menuIndex] ||
+        explicitServingConflict(receipt.items[index].name, menu.items[menuIndex].name))
+    )
+      return
     setChoices((previous) => ({ ...previous, [index]: menuIndex }))
     setManualChoices((previous) => ({ ...previous, [index]: '' }))
   }
 
   function resetMatch(index: number) {
-    setManualOnly(previous => ({
-  ...previous,
-  [index]: true,
-}))
+    setManualOnly((previous) => ({
+      ...previous,
+      [index]: true,
+    }))
     setChoices((previous) => {
       const next = { ...previous }
       delete next[index]
@@ -249,32 +256,26 @@ const unresolved = unmatched.filter(
   const groups = results.map((result, index) => ({ result, index }))
   const higher = groups.filter(({ result }) => result.status === 'higher')
   const review = groups.filter(({ result }) => result.status === 'unknown')
-  const weightRows = review.filter(
-  ({ index }) => getWeightReference(index) !== null
-)
+  const weightRows = review.filter(({ index }) => getWeightReference(index) !== null)
 
-const feeRows = review.filter(({ index }) =>
-  selectedMenuIndex(index) === null &&
-  (
-    isFee(receipt.items[index]) ||
-    suggestions[index]?.status === 'fee'
+  const feeRows = review.filter(
+    ({ index }) =>
+      selectedMenuIndex(index) === null &&
+      (isFee(receipt.items[index]) || suggestions[index]?.status === 'fee'),
   )
-)
 
-const actionReview = review.filter(({ index }) =>
-  !weightRows.some(row => row.index === index) &&
-  !feeRows.some(row => row.index === index)
-)
-const separateSummary = [
-  weightRows.length > 0
-    ? `${t('weightReferenceTitle')} (${weightRows.length})`
-    : '',
-  feeRows.length > 0
-    ? `${t('cmpFeeLabel')} (${feeRows.length})`
-    : '',
-].filter(Boolean).join(' · ')
+  const actionReview = review.filter(
+    ({ index }) =>
+      !weightRows.some((row) => row.index === index) && !feeRows.some((row) => row.index === index),
+  )
+  const separateSummary = [
+    weightRows.length > 0 ? `${t('weightReferenceTitle')} (${weightRows.length})` : '',
+    feeRows.length > 0 ? `${t('cmpFeeLabel')} (${feeRows.length})` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const other = groups.filter(
-    ({ result }) => result.status === 'match' || result.status === 'lower'
+    ({ result }) => result.status === 'match' || result.status === 'lower',
   )
 
   // Sum only positive differences with known quantities. Never treat unknown
@@ -294,7 +295,7 @@ const separateSummary = [
       ? higher.reduce(
           (sum, { result, index }) =>
             sum + (result.difference ?? 0) * (receipt.items[index].quantity ?? 0),
-          0
+          0,
         )
       : null
 
@@ -310,41 +311,48 @@ const separateSummary = [
     const hasChoice = index in effectiveChoices
     const notOnMenu = hasChoice && choices[index] === null
     const additionalFee = isFee(receiptItem) || suggestion?.status === 'fee'
-    const candidates = suggestion?.candidates.filter((candidate) => {
-      const menuItem = menu.items[candidate.menuIndex]
-      return Number.isInteger(candidate.menuIndex) && Boolean(menuItem) &&
-        !explicitServingConflict(receiptItem.name, menuItem.name) &&
-        (!additionalFee || (candidate.reason === 'normalized' || candidate.reason === 'alias'))
-    }) ?? []
+    const candidates =
+      suggestion?.candidates.filter((candidate) => {
+        const menuItem = menu.items[candidate.menuIndex]
+        return (
+          Number.isInteger(candidate.menuIndex) &&
+          Boolean(menuItem) &&
+          !explicitServingConflict(receiptItem.name, menuItem.name) &&
+          (!additionalFee || candidate.reason === 'normalized' || candidate.reason === 'alias')
+        )
+      }) ?? []
     const availableCandidates = candidates.filter(
-      (candidate) => !(rejected[index] ?? []).includes(candidate.menuIndex)
+      (candidate) => !(rejected[index] ?? []).includes(candidate.menuIndex),
     )
     const candidate = availableCandidates[0]
     const candidateItem = candidate ? menu.items[candidate.menuIndex] : null
     const manualMenuOptions = menu.items
       .map((menuItem, menuIndex) => ({ menuItem, menuIndex }))
-      .filter(({ menuItem }) => (!additionalFee || isFee(menuItem)) &&
-        !explicitServingConflict(receiptItem.name, menuItem.name))
+      .filter(
+        ({ menuItem }) =>
+          (!additionalFee || isFee(menuItem)) &&
+          !explicitServingConflict(receiptItem.name, menuItem.name),
+      )
     const manualValue = manualChoices[index] ?? ''
     const manualItem = manualValue !== '' ? menu.items[Number(manualValue)] : null
     const arithmeticConflict = receiptArithmeticConflict(receiptItem)
     const weightReference = getWeightReference(index)
 
-const mismatchedUnitMenu =
-  !selectedMenu && (!candidate || weightReference) &&
-  !hasChoice && !additionalFee
-    ? findNamedUnitMismatch(receiptItem.name, menu.items)
-    : null
+    const mismatchedUnitMenu =
+      !selectedMenu && (!candidate || weightReference) && !hasChoice && !additionalFee
+        ? findNamedUnitMismatch(receiptItem.name, menu.items)
+        : null
 
-    const missingReason = selectedMenu && item.status === 'unknown' && !arithmeticConflict
-      ? item.menuPrice === null
-        ? 'reviewMenuMissing'
-        : item.receiptPrice === null
-          ? 'reviewReceiptMissing'
-          : !menu.currency || !receipt.currency || menu.currency !== receipt.currency
-            ? 'reviewCurrency'
-            : 'reviewUnknown'
-      : null
+    const missingReason =
+      selectedMenu && item.status === 'unknown' && !arithmeticConflict
+        ? item.menuPrice === null
+          ? 'reviewMenuMissing'
+          : item.receiptPrice === null
+            ? 'reviewReceiptMissing'
+            : !menu.currency || !receipt.currency || menu.currency !== receipt.currency
+              ? 'reviewCurrency'
+              : 'reviewUnknown'
+        : null
 
     return (
       <div className={`comparison-item fp-compare-item fp-${item.status}`} key={index}>
@@ -354,13 +362,15 @@ const mismatchedUnitMenu =
             {displayName !== receiptItem.name && <small>{receiptItem.name}</small>}
           </div>
 
-          <span className={`status ${item.status}`}>{t(
-  weightReference
-    ? 'weightReferenceTitle'
-    : additionalFee && !selectedMenu
-      ? 'cmpFeeLabel'
-      : item.status
-)}</span>
+          <span className={`status ${item.status}`}>
+            {t(
+              weightReference
+                ? 'weightReferenceTitle'
+                : additionalFee && !selectedMenu
+                  ? 'cmpFeeLabel'
+                  : item.status,
+            )}
+          </span>
         </div>
 
         {selectedMenu && (
@@ -382,12 +392,16 @@ const mismatchedUnitMenu =
 
         {item.status === 'unknown' && arithmeticConflict && (
           <div className="fp-review-reason">
-            <strong><AlertCircle size={17} />{t('reviewMathTitle')}</strong>
+            <strong>
+              <AlertCircle size={17} />
+              {t('reviewMathTitle')}
+            </strong>
             <div className="fp-reason-values">
               <div>
                 <span>{t('reviewCalculated')}</span>
                 <small>
-                  {arithmeticConflict.quantity.toLocaleString(i18n.language)} × {formatPrice(arithmeticConflict.unitPrice, receipt.currency)}
+                  {arithmeticConflict.quantity.toLocaleString(i18n.language)} ×{' '}
+                  {formatPrice(arithmeticConflict.unitPrice, receipt.currency)}
                 </small>
                 <strong>{formatPrice(arithmeticConflict.expected, receipt.currency)}</strong>
               </div>
@@ -402,14 +416,22 @@ const mismatchedUnitMenu =
 
         {missingReason && (
           <div className="fp-review-reason">
-            <strong><AlertCircle size={17} />{t(missingReason)}</strong>
-            <p>{t(missingReason === 'reviewCurrency' ? 'reviewCurrencyAction' : 'reviewPriceAction')}</p>
+            <strong>
+              <AlertCircle size={17} />
+              {t(missingReason)}
+            </strong>
+            <p>
+              {t(missingReason === 'reviewCurrency' ? 'reviewCurrencyAction' : 'reviewPriceAction')}
+            </p>
           </div>
         )}
 
         {mismatchedUnitMenu && (
           <div className="fp-review-reason">
-            <strong><AlertCircle size={17} />{t('reviewUnitsTitle')}</strong>
+            <strong>
+              <AlertCircle size={17} />
+              {t('reviewUnitsTitle')}
+            </strong>
             <div className="fp-reason-values">
               <div>
                 <span>{t('menu')}</span>
@@ -422,39 +444,31 @@ const mismatchedUnitMenu =
             </div>
             <p>{t('reviewUnitsAction')}</p>
             {weightReference && (
-  <>
+              <>
+                <div className="fp-reason-values">
+                  <div>
+                    <span>{t('weightMenu')}</span>
+                    <strong>{formatPrice(weightReference.menuPer100g, menu.currency)}</strong>
+                  </div>
 
+                  <div>
+                    <span>{t('weightReceipt')}</span>
+                    <strong>{formatPrice(weightReference.receiptPer100g, receipt.currency)}</strong>
+                  </div>
+                </div>
 
-    <div className="fp-reason-values">
-      <div>
-        <span>{t('weightMenu')}</span>
-        <strong>
-          {formatPrice(weightReference.menuPer100g, menu.currency)}
-        </strong>
-      </div>
+                <p>
+                  <strong>
+                    {t('weightDifference')}: {weightReference.difference > 0 ? '+' : ''}
+                    {formatPrice(weightReference.difference, receipt.currency)} (
+                    {weightReference.percent > 0 ? '+' : ''}
+                    {weightReference.percent.toFixed(1)}%)
+                  </strong>
+                </p>
 
-      <div>
-        <span>{t('weightReceipt')}</span>
-        <strong>
-          {formatPrice(weightReference.receiptPer100g, receipt.currency)}
-        </strong>
-      </div>
-    </div>
-
-    <p>
-      <strong>
-        {t('weightDifference')}: {' '}
-        {weightReference.difference > 0 ? '+' : ''}
-        {formatPrice(weightReference.difference, receipt.currency)}
-        {' '}
-        ({weightReference.percent > 0 ? '+' : ''}
-        {weightReference.percent.toFixed(1)}%)
-      </strong>
-    </p>
-
-    <p>{t('weightNotice')}</p>
-  </>
-)}
+                <p>{t('weightNotice')}</p>
+              </>
+            )}
           </div>
         )}
 
@@ -484,7 +498,9 @@ const mismatchedUnitMenu =
                   <div className="fp-suggestions">
                     <div className="fp-guide-heading">
                       <strong>{t('cmpSameQuestion')}</strong>
-                      <small>{candidates.length - availableCandidates.length + 1}/{candidates.length}</small>
+                      <small>
+                        {candidates.length - availableCandidates.length + 1}/{candidates.length}
+                      </small>
                     </div>
                     <div className="fp-guide-pair">
                       <div>
@@ -492,7 +508,9 @@ const mismatchedUnitMenu =
                         <strong>{formatItemName(receiptItem)}</strong>
                       </div>
                       <div>
-                        <span><Sparkles size={13} /> {t('cmpSuggestedMenu')}</span>
+                        <span>
+                          <Sparkles size={13} /> {t('cmpSuggestedMenu')}
+                        </span>
                         <strong>{formatItemName(candidateItem)}</strong>
                         <small>{formatPrice(candidateItem.unitPrice, menu.currency)}</small>
                       </div>
@@ -500,13 +518,25 @@ const mismatchedUnitMenu =
                     {(candidate.reason === 'normalized' || candidate.reason === 'alias') && (
                       <p>{t('cmpNameEvidence')}</p>
                     )}
-                    <p>{t('reviewNameTitle')} {t('reviewNameAction')}</p>
+                    <p>
+                      {t('reviewNameTitle')} {t('reviewNameAction')}
+                    </p>
                     <div className="fp-guide-buttons">
-                      <button type="button" className="fp-guide-yes" onClick={() => selectMatch(index, candidate.menuIndex)}>
-                        <Check size={17} />{t('cmpYesSame')}
+                      <button
+                        type="button"
+                        className="fp-guide-yes"
+                        onClick={() => selectMatch(index, candidate.menuIndex)}
+                      >
+                        <Check size={17} />
+                        {t('cmpYesSame')}
                       </button>
-                      <button type="button" className="fp-guide-no" onClick={() => rejectCandidate(index, candidate.menuIndex)}>
-                        <X size={17} />{t('cmpNoDifferent')}
+                      <button
+                        type="button"
+                        className="fp-guide-no"
+                        onClick={() => rejectCandidate(index, candidate.menuIndex)}
+                      >
+                        <X size={17} />
+                        {t('cmpNoDifferent')}
                       </button>
                     </div>
                   </div>
@@ -517,46 +547,61 @@ const mismatchedUnitMenu =
                 ) : suggestion ? (
                   <p className="fp-guide-notice">{t('cmpNoCandidates')}</p>
                 ) : (
-                  <p className="fp-guide-notice">{t(loading ? 'cmpAutoMatching' : 'cmpFindHint')}</p>
+                  <p className="fp-guide-notice">
+                    {t(loading ? 'cmpAutoMatching' : 'cmpFindHint')}
+                  </p>
                 )}
 
-                {manualMenuOptions.length > 0 && <details className="fp-manual-match">
-                  <summary>{t('cmpManualSelect')}</summary>
-                  <label className="fp-match-label">
-                    <span>{t('chooseMatch')}</span>
-                    <select value={manualValue}
-                      onChange={(event) => setManualChoices((previous) => ({
-                        ...previous,
-                        [index]: event.target.value,
-                      }))}
-                    >
-                      <option value="">{t('chooseMatch')}</option>
-                      {manualMenuOptions.map(({ menuItem, menuIndex }) => (
-                        <option key={menuIndex} value={menuIndex}>
-                          {formatItemName(menuItem)} — {formatPrice(menuItem.unitPrice, menu.currency)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {manualItem && (
-                    <>
-                      <p className="fp-guide-notice">{formatItemName(receiptItem)} ↔ {formatItemName(manualItem)}</p>
-                      <button type="button" className="fp-guide-yes" onClick={() => selectMatch(index, Number(manualValue))}>
-                        <Check size={17} />{t('cmpYesSame')}
-                      </button>
-                    </>
-                  )}
-                </details>}
+                {manualMenuOptions.length > 0 && (
+                  <details className="fp-manual-match">
+                    <summary>{t('cmpManualSelect')}</summary>
+                    <label className="fp-match-label">
+                      <span>{t('chooseMatch')}</span>
+                      <select
+                        value={manualValue}
+                        onChange={(event) =>
+                          setManualChoices((previous) => ({
+                            ...previous,
+                            [index]: event.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">{t('chooseMatch')}</option>
+                        {manualMenuOptions.map(({ menuItem, menuIndex }) => (
+                          <option key={menuIndex} value={menuIndex}>
+                            {formatItemName(menuItem)} —{' '}
+                            {formatPrice(menuItem.unitPrice, menu.currency)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {manualItem && (
+                      <>
+                        <p className="fp-guide-notice">
+                          {formatItemName(receiptItem)} ↔ {formatItemName(manualItem)}
+                        </p>
+                        <button
+                          type="button"
+                          className="fp-guide-yes"
+                          onClick={() => selectMatch(index, Number(manualValue))}
+                        >
+                          <Check size={17} />
+                          {t('cmpYesSame')}
+                        </button>
+                      </>
+                    )}
+                  </details>
+                )}
 
                 {!additionalFee && (
-  <button
-    type="button"
-    className="fp-not-on-menu"
-    onClick={() => selectMatch(index, null)}
-  >
-    {t('cmpNoMenuItem')}
-  </button>
-)}
+                  <button
+                    type="button"
+                    className="fp-not-on-menu"
+                    onClick={() => selectMatch(index, null)}
+                  >
+                    {t('cmpNoMenuItem')}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -568,38 +613,43 @@ const mismatchedUnitMenu =
   const adviceItems: AdviceItem[] = higher.flatMap(({ result, index }) => {
     if (result.menuPrice === null || result.receiptPrice === null) return []
     const selectedIndex = selectedMenuIndex(index)
-    const menuItem = selectedIndex === null
-  ? null
-  : menu.items[selectedIndex]
+    const menuItem = selectedIndex === null ? null : menu.items[selectedIndex]
     if (!menuItem) return []
-    return [{
-      name: receipt.items[index].name,
-      menuName: menuItem.name,
-      menuPrice: result.menuPrice,
-      receiptPrice: result.receiptPrice,
-      quantity: (receipt.items[index].quantity ?? 0) > 0 ? receipt.items[index].quantity : null,
-    }]
+    return [
+      {
+        name: receipt.items[index].name,
+        menuName: menuItem.name,
+        menuPrice: result.menuPrice,
+        receiptPrice: result.receiptPrice,
+        quantity: (receipt.items[index].quantity ?? 0) > 0 ? receipt.items[index].quantity : null,
+      },
+    ]
   })
 
   // Export only the advice generated for the SAME prices, choices and language.
   // Old or still-loading advice is not included in a saved report.
   const adviceKey = adviceRequestKey(receipt.currency, adviceItems, i18n.language)
-  const currentAdvice = adviceItems.length && reportAdvice?.key === adviceKey
-    ? reportAdvice
-    : null
+  const currentAdvice = adviceItems.length && reportAdvice?.key === adviceKey ? reportAdvice : null
   const report: ComparisonReport = {
     locale: i18n.language,
-    title: demo
-  ? `${t('demoLabel')} · ${t('comparisonTitle')}`
-  : t('comparisonTitle'),
-    summary: t(higher.length ? 'cmpHeadlineHigher' : review.length ? 'cmpHeadlineReview' : 'cmpHeadlineClear'),
+    title: demo ? `${t('demoLabel')} · ${t('comparisonTitle')}` : t('comparisonTitle'),
+    summary: t(
+      higher.length
+        ? 'cmpHeadlineHigher'
+        : review.length
+          ? 'cmpHeadlineReview'
+          : 'cmpHeadlineClear',
+    ),
     total: { label: t('total'), value: formatPrice(receipt.total, receipt.currency) },
     stats: [
       { label: t('cmpHigher'), value: higher.length, tone: 'higher' },
       { label: t('cmpReview'), value: actionReview.length, tone: 'review' },
       { label: t('cmpOther'), value: other.length, tone: 'other' },
     ],
-    extra: extraTotal === null ? null : { label: t('cmpExtraTotal'), value: '+' + formatPrice(extraTotal, receipt.currency) },
+    extra:
+      extraTotal === null
+        ? null
+        : { label: t('cmpExtraTotal'), value: '+' + formatPrice(extraTotal, receipt.currency) },
     rows: [...higher, ...review, ...other].map<ReportRow>(({ result, index }) => {
       const item = receipt.items[index]
       const selectedIndex = selectedMenuIndex(index)
@@ -611,38 +661,55 @@ const mismatchedUnitMenu =
       if (result.status === 'unknown') {
         reason = arithmetic
           ? `${t('reviewMathTitle')}: ${formatPrice(arithmetic.expected, receipt.currency)} / ${formatPrice(arithmetic.printed, receipt.currency)}`
-          : unitMismatch ? `${t('reviewUnitsTitle')}: ${formatItemName(unitMismatch)}`
-          : fee ? t('cmpAdditionalFee')
-          : selected && (!menu.currency || !receipt.currency || menu.currency !== receipt.currency) ? t('reviewCurrency')
-          : selected && result.menuPrice === null ? t('reviewMenuMissing')
-          : selected && result.receiptPrice === null ? t('reviewReceiptMissing')
-          : index in choices && choices[index] === null ? t('notOnMenu')
-          : t('reviewUnknown')
+          : unitMismatch
+            ? `${t('reviewUnitsTitle')}: ${formatItemName(unitMismatch)}`
+            : fee
+              ? t('cmpAdditionalFee')
+              : selected &&
+                  (!menu.currency || !receipt.currency || menu.currency !== receipt.currency)
+                ? t('reviewCurrency')
+                : selected && result.menuPrice === null
+                  ? t('reviewMenuMissing')
+                  : selected && result.receiptPrice === null
+                    ? t('reviewReceiptMissing')
+                    : index in choices && choices[index] === null
+                      ? t('notOnMenu')
+                      : t('reviewUnknown')
       }
       return {
         name: formatItemName(item),
         menuName: selected ? formatItemName(selected) : null,
         status: t(fee ? 'cmpFeeLabel' : result.status),
-        tone: result.status === 'higher' ? 'higher' : result.status === 'unknown' ? 'review' : 'other',
+        tone:
+          result.status === 'higher' ? 'higher' : result.status === 'unknown' ? 'review' : 'other',
         quantity: item.quantity === null ? '—' : item.quantity.toLocaleString(i18n.language),
         menuPrice: formatPrice(result.menuPrice, menu.currency),
         receiptPrice: formatPrice(result.receiptPrice, receipt.currency),
-        difference: result.difference === null ? null : (result.difference > 0 ? '+' : '') + formatPrice(result.difference, receipt.currency),
+        difference:
+          result.difference === null
+            ? null
+            : (result.difference > 0 ? '+' : '') + formatPrice(result.difference, receipt.currency),
         reason,
       }
     }),
     labels: {
-      date: t('exportDate'), menu: t('selectedMenu'), menuPrice: t('menuPrice'),
-      receiptPrice: t('receiptPrice'), quantity: t('quantity'), difference: t('cmpUnitDifference'),
-      items: t('exportItems'), korean: t('exportKorean'),
+      date: t('exportDate'),
+      menu: t('selectedMenu'),
+      menuPrice: t('menuPrice'),
+      receiptPrice: t('receiptPrice'),
+      quantity: t('quantity'),
+      difference: t('cmpUnitDifference'),
+      items: t('exportItems'),
+      korean: t('exportKorean'),
     },
-    advice: currentAdvice ? {
-      korean: currentAdvice.koreanMessage,
-      translation: i18n.language.split('-')[0] === 'ko' ? null : currentAdvice.messageTranslation,
-    } : null,
-    note: [separateSummary, t('comparisonNotice')]
-  .filter(Boolean)
-  .join(' / '),
+    advice: currentAdvice
+      ? {
+          korean: currentAdvice.koreanMessage,
+          translation:
+            i18n.language.split('-')[0] === 'ko' ? null : currentAdvice.messageTranslation,
+        }
+      : null,
+    note: [separateSummary, t('comparisonNotice')].filter(Boolean).join(' / '),
     scope: t('exportScope'),
   }
 
@@ -660,7 +727,7 @@ const mismatchedUnitMenu =
                   ? 'cmpHeadlineHigher'
                   : review.length > 0
                     ? 'cmpHeadlineReview'
-                    : 'cmpHeadlineClear'
+                    : 'cmpHeadlineClear',
               )}
             </h3>
           </div>
@@ -693,11 +760,7 @@ const mismatchedUnitMenu =
             <strong>+{formatPrice(extraTotal, receipt.currency)}</strong>
           </div>
         )}
-        {separateSummary && (
-  <div className="fp-separate-summary">
-    {separateSummary}
-  </div>
-)}
+        {separateSummary && <div className="fp-separate-summary">{separateSummary}</div>}
         <p className="fp-summary-note">{t('comparisonNotice')}</p>
       </div>
 
@@ -713,21 +776,31 @@ const mismatchedUnitMenu =
 
       {higher.length > 0 && (
         <div className="fp-result-group">
-          <h3>{t('cmpHigher')} ({higher.length})</h3>
+          <h3>
+            {t('cmpHigher')} ({higher.length})
+          </h3>
           {higher.map(({ index }) => renderItem(index))}
         </div>
       )}
 
       {actionReview.length > 0 && (
         <div className="fp-result-group fp-review-group">
-          <h3>{t('cmpReview')} ({actionReview.length})</h3>
+          <h3>
+            {t('cmpReview')} ({actionReview.length})
+          </h3>
 
           {unresolved.length > 0 && (
             <div className="fp-auto-match-status" role="status">
               <Sparkles size={18} />
-              <span>{t(loading ? 'cmpAutoMatching' : error ? 'cmpMatchFailed' : 'reviewRemainingTitle')}</span>
+              <span>
+                {t(loading ? 'cmpAutoMatching' : error ? 'cmpMatchFailed' : 'reviewRemainingTitle')}
+              </span>
               {error && (
-                <button type="button" className="fp-reset-match" onClick={() => setRetry((value) => value + 1)}>
+                <button
+                  type="button"
+                  className="fp-reset-match"
+                  onClick={() => setRetry((value) => value + 1)}
+                >
                   {t('cmpRetry')}
                 </button>
               )}
@@ -738,24 +811,28 @@ const mismatchedUnitMenu =
         </div>
       )}
       {weightRows.length > 0 && (
-  <div className="fp-result-group fp-review-group">
-    <h3>{t('weightReferenceTitle')} ({weightRows.length})</h3>
-    {weightRows.map(({ index }) => renderItem(index))}
-  </div>
-)}
+        <div className="fp-result-group fp-review-group">
+          <h3>
+            {t('weightReferenceTitle')} ({weightRows.length})
+          </h3>
+          {weightRows.map(({ index }) => renderItem(index))}
+        </div>
+      )}
 
-{feeRows.length > 0 && (
-  <div className="fp-result-group fp-review-group">
-    <h3>{t('cmpFeeLabel')} ({feeRows.length})</h3>
-    {feeRows.map(({ index }) => renderItem(index))}
-  </div>
-)}
+      {feeRows.length > 0 && (
+        <div className="fp-result-group fp-review-group">
+          <h3>
+            {t('cmpFeeLabel')} ({feeRows.length})
+          </h3>
+          {feeRows.map(({ index }) => renderItem(index))}
+        </div>
+      )}
       {other.length > 0 && (
         <details className="fp-result-archive">
-          <summary>{t('cmpOther')} ({other.length})</summary>
-          <div className="fp-archive-body">
-            {other.map(({ index }) => renderItem(index))}
-          </div>
+          <summary>
+            {t('cmpOther')} ({other.length})
+          </summary>
+          <div className="fp-archive-body">{other.map(({ index }) => renderItem(index))}</div>
         </details>
       )}
     </>

@@ -4,11 +4,7 @@ import ComparisonPanel from './ComparisonPanel'
 import ReferencePricePanel from './ReferencePricePanel'
 import type { ScanResult, ScanItem } from './comparison'
 
-function item(
-  name: string,
-  price: number,
-  quantity: number | null = null
-): ScanItem {
+function item(name: string, price: number, quantity: number | null = null): ScanItem {
   return {
     name,
     unitPrice: price,
@@ -42,21 +38,13 @@ const demoReceipt: ScanResult = {
   ],
 }
 
-export default function DemoExperience({
-  onExit,
-}: {
-  onExit: () => void
-}) {
+export default function DemoExperience({ onExit }: { onExit: () => void }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<'comparison' | 'region'>('comparison')
 
   return (
     <section className="fp-demo">
-      <button
-        type="button"
-        className="fp-back-home"
-        onClick={onExit}
-      >
+      <button type="button" className="fp-back-home" onClick={onExit}>
         {t('homeBack')}
       </button>
 
@@ -64,48 +52,48 @@ export default function DemoExperience({
         <h2>{t('demoLabel')}</h2>
         <p>{t('demoNotice')}</p>
       </div>
-        <div className="fp-demo-documents">
-  <div className="fp-demo-menu-paper">
-    <h3>{t('demoMenuSample')}</h3>
+      <div className="fp-demo-documents">
+        <div className="fp-demo-menu-paper">
+          <h3>{t('demoMenuSample')}</h3>
 
-    {demoMenu.items.map((item, index) => (
-      <div className="fp-demo-menu-row" key={index}>
-        <span>{item.name}</span>
-        <strong>{item.unitPrice?.toLocaleString()}원</strong>
+          {demoMenu.items.map((item, index) => (
+            <div className="fp-demo-menu-row" key={index}>
+              <span>{item.name}</span>
+              <strong>{item.unitPrice?.toLocaleString()}원</strong>
+            </div>
+          ))}
+        </div>
+
+        <div className="fp-demo-receipt-paper">
+          <h3>{t('demoReceiptSample')}</h3>
+
+          <table>
+            <thead>
+              <tr>
+                <th>품목</th>
+                <th>수량</th>
+                <th>단가</th>
+                <th>금액</th>
+              </tr>
+            </thead>
+            <tbody>
+              {demoReceipt.items.map((item, index) => (
+                <tr key={index}>
+                  <td>{item.name}</td>
+                  <td>{item.quantity}</td>
+                  <td>{item.unitPrice?.toLocaleString()}</td>
+                  <td>{item.lineTotal?.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="fp-demo-receipt-total">
+            <strong>총 결제 금액</strong>
+            <strong>{demoReceipt.total?.toLocaleString()}원</strong>
+          </div>
+        </div>
       </div>
-    ))}
-  </div>
-
-  <div className="fp-demo-receipt-paper">
-    <h3>{t('demoReceiptSample')}</h3>
-
-    <table>
-      <thead>
-        <tr>
-          <th>품목</th>
-          <th>수량</th>
-          <th>단가</th>
-          <th>금액</th>
-        </tr>
-      </thead>
-      <tbody>
-        {demoReceipt.items.map((item, index) => (
-          <tr key={index}>
-            <td>{item.name}</td>
-            <td>{item.quantity}</td>
-            <td>{item.unitPrice?.toLocaleString()}</td>
-            <td>{item.lineTotal?.toLocaleString()}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <div className="fp-demo-receipt-total">
-      <strong>총 결제 금액</strong>
-      <strong>{demoReceipt.total?.toLocaleString()}원</strong>
-    </div>
-  </div>
-</div>
       <div className="fp-mode-switch fp-result-tabs">
         <button
           type="button"
@@ -127,11 +115,7 @@ export default function DemoExperience({
       </div>
 
       <div className="fp-panel-slot" hidden={tab !== 'comparison'}>
-        <ComparisonPanel
-          menu={demoMenu}
-          receipt={demoReceipt}
-          demo
-        />
+        <ComparisonPanel menu={demoMenu} receipt={demoReceipt} demo />
       </div>
 
       <div className="fp-panel-slot" hidden={tab !== 'region'}>

@@ -16,10 +16,7 @@ import './reference-evidence-i18n'
 import './ReferenceEvidence.css'
 import './language-ui-i18n'
 import { registeredFoodLabel, isOfficialDiningSource } from './registered-food-label'
-import {
-  translatedItemName,
-  type ScanResult,
-} from './comparison'
+import { translatedItemName, type ScanResult } from './comparison'
 
 type ReferencePrice = {
   id: number
@@ -45,15 +42,12 @@ type ObservationStat = {
   reference_date: string
 }
 
-async function getJson<T>(
-  url: string,
-  options?: RequestInit
-): Promise<T> {
+async function getJson<T>(url: string, options?: RequestInit): Promise<T> {
   const controller = new AbortController()
 
   const timeout = setTimeout(
     () => controller.abort(),
-    url.includes('/api/price-search') ? 90000 : 20000
+    url.includes('/api/price-search') ? 90000 : 20000,
   )
 
   try {
@@ -71,12 +65,7 @@ async function getJson<T>(
     clearTimeout(timeout)
   }
 }
-function ObservationResults({
-  rows, scopeLabel,
-}: {
-  rows: ObservationStat[]
-  scopeLabel: string
-}) {
+function ObservationResults({ rows, scopeLabel }: { rows: ObservationStat[]; scopeLabel: string }) {
   const { t, i18n } = useTranslation()
 
   function formatPrice(value: number) {
@@ -103,38 +92,25 @@ function ObservationResults({
     <div className="observation-section">
       <h3>{t('obsTitle')}</h3>
       <p className="fp-observation-caveat">{t('evidenceObservationLimit')}</p>
-      <p className="fp-observation-scope">{t('evidenceObservationScope')}: {scopeLabel}</p>
+      <p className="fp-observation-scope">
+        {t('evidenceObservationScope')}: {scopeLabel}
+      </p>
 
-      {rows.length === 0 && (
-        <p className="comparison-notice">
-          {t('noReference')}
-        </p>
-      )}
+      {rows.length === 0 && <p className="comparison-notice">{t('noReference')}</p>}
 
       {rows.map((row) => {
         const unknown = row.serving_unit === '미확인'
 
         const medianPosition =
-          row.median_price !== null &&
-          row.max_price > row.min_price
-            ? (
-                (row.median_price - row.min_price) /
-                (row.max_price - row.min_price)
-              ) * 100
+          row.median_price !== null && row.max_price > row.min_price
+            ? ((row.median_price - row.min_price) / (row.max_price - row.min_price)) * 100
             : 50
 
         return (
-          <div
-            className="observation-group"
-            key={`${row.item_key}-${row.serving_unit}`}
-          >
+          <div className="observation-group" key={`${row.item_key}-${row.serving_unit}`}>
             <div className="observation-meta">
-              <span>
-                {t('evidenceObservationSamples', { n: row.sample_count })}
-              </span>
-              <span className="observation-unit">
-                {formatUnit(row.serving_unit)}
-              </span>
+              <span>{t('evidenceObservationSamples', { n: row.sample_count })}</span>
+              <span className="observation-unit">{formatUnit(row.serving_unit)}</span>
             </div>
 
             <div className="observation-values">
@@ -152,10 +128,7 @@ function ObservationResults({
             {row.max_price > row.min_price && (
               <div className="observation-track" aria-hidden="true">
                 {row.median_price !== null && (
-                  <div
-                    className="observation-marker"
-                    style={{ left: `${medianPosition}%` }}
-                  />
+                  <div className="observation-marker" style={{ left: `${medianPosition}%` }} />
                 )}
               </div>
             )}
@@ -174,17 +147,9 @@ function ObservationResults({
               </p>
             )}
 
-            {unknown && (
-              <p className="observation-warning">
-                {t('obsUnknownNotice')}
-              </p>
-            )}
+            {unknown && <p className="observation-warning">{t('obsUnknownNotice')}</p>}
 
-            {row.sample_count < 10 && (
-              <p className="observation-warning">
-                {t('obsSmallSample')}
-              </p>
-            )}
+            {row.sample_count < 10 && <p className="observation-warning">{t('obsSmallSample')}</p>}
 
             <div className="reference-source">
               {row.reference_date}
@@ -203,7 +168,13 @@ function ObservationResults({
   )
 }
 
-function CompactObservationResults({ rows, scopeLabel }: { rows: ObservationStat[]; scopeLabel: string }) {
+function CompactObservationResults({
+  rows,
+  scopeLabel,
+}: {
+  rows: ObservationStat[]
+  scopeLabel: string
+}) {
   const { t, i18n } = useTranslation()
   const single = rows.length === 1 ? rows[0] : null
 
@@ -222,7 +193,9 @@ function CompactObservationResults({ rows, scopeLabel }: { rows: ObservationStat
       <summary>
         <span className="compact-observation-title">{t('obsTitle')}</span>
         <small className="fp-observation-caveat">{t('evidenceObservationLimit')}</small>
-        <small className="fp-observation-scope">{t('evidenceObservationScope')}: {scopeLabel}</small>
+        <small className="fp-observation-scope">
+          {t('evidenceObservationScope')}: {scopeLabel}
+        </small>
 
         {single ? (
           <>
@@ -233,17 +206,14 @@ function CompactObservationResults({ rows, scopeLabel }: { rows: ObservationStat
                 : ''}
             </strong>
             <span className="compact-observation-meta">
-              {t('evidenceObservationSamples', { n: single.sample_count })} · {unitLabel(single.serving_unit)}
+              {t('evidenceObservationSamples', { n: single.sample_count })} ·{' '}
+              {unitLabel(single.serving_unit)}
             </span>
             {single.serving_unit === '미확인' && (
-              <small className="compact-observation-caution">
-                {t('obsUnknownNotice')}
-              </small>
+              <small className="compact-observation-caution">{t('obsUnknownNotice')}</small>
             )}
             {single.sample_count < 10 && (
-              <small className="compact-observation-caution">
-                {t('obsSmallSample')}
-              </small>
+              <small className="compact-observation-caution">{t('obsSmallSample')}</small>
             )}
           </>
         ) : (
@@ -277,13 +247,11 @@ function AIObservationSearch({
 }) {
   const { t, i18n } = useTranslation()
 
-  const [candidates, setCandidates] =
-    useState<PriceCandidate[] | null>(null)
+  const [candidates, setCandidates] = useState<PriceCandidate[] | null>(null)
 
   const [status, setStatus] = useState('')
   const [selected, setSelected] = useState('')
-  const [rows, setRows] =
-    useState<ObservationStat[] | null>(null)
+  const [rows, setRows] = useState<ObservationStat[] | null>(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
@@ -322,9 +290,7 @@ function AIObservationSearch({
   }
 
   async function loadCandidatePrices() {
-    const candidate = candidates?.find(
-      (item) => item.key === selected
-    )
+    const candidate = candidates?.find((item) => item.key === selected)
 
     if (!candidate || loading) return
 
@@ -346,11 +312,7 @@ function AIObservationSearch({
         }),
       })
 
-      setRows(
-        data.results.filter(
-          (row) => row.item_key === candidate.key
-        )
-      )
+      setRows(data.results.filter((row) => row.item_key === candidate.key))
     } catch {
       setError(true)
     } finally {
@@ -360,29 +322,15 @@ function AIObservationSearch({
 
   return (
     <div className="observation-section compact-ai-search">
-      <p className="comparison-notice">
-        {t('evidenceNoObservation')}
-      </p>
+      <p className="comparison-notice">{t('evidenceNoObservation')}</p>
 
-      <button
-        className="analyze-button"
-        disabled={loading}
-        onClick={searchCandidates}
-      >
+      <button className="analyze-button" disabled={loading} onClick={searchCandidates}>
         {t(loading ? 'loadingPrices' : 'aiPriceSearch')}
       </button>
 
-      {error && (
-        <div className="error-message">
-          {t('failed')}
-        </div>
-      )}
+      {error && <div className="error-message">{t('failed')}</div>}
 
-      {candidates?.length === 0 && (
-        <p className="comparison-notice">
-          {t('aiPriceNoMatch')}
-        </p>
-      )}
+      {candidates?.length === 0 && <p className="comparison-notice">{t('aiPriceNoMatch')}</p>}
 
       {candidates && candidates.length > 0 && (
         <div className="ai-price-match">
@@ -397,39 +345,25 @@ function AIObservationSearch({
               setError(false)
             }}
           >
-            <option value="">
-              {t('aiPriceChoose')}
-            </option>
+            <option value="">{t('aiPriceChoose')}</option>
 
             {candidates.map((candidate) => (
-              <option
-                key={candidate.key}
-                value={candidate.key}
-              >
+              <option key={candidate.key} value={candidate.key}>
                 {registeredFoodLabel(candidate.name, i18n.language)}
-                {status === 'alias'
-                  ? ` (${t('aiPriceAlias')})`
-                  : ''}
+                {status === 'alias' ? ` (${t('aiPriceAlias')})` : ''}
               </option>
             ))}
 
-            <option value="__none__">
-              {t('aiPriceNoMatch')}
-            </option>
+            <option value="__none__">{t('aiPriceNoMatch')}</option>
           </select>
 
           <p className="comparison-notice">
-            {t('langRegistryOriginal')} {' '}
-            {t('aiPriceConfirm')}
+            {t('langRegistryOriginal')} {t('aiPriceConfirm')}
           </p>
 
           <button
             className="analyze-button"
-            disabled={
-              !selected ||
-              selected === '__none__' ||
-              loading
-            }
+            disabled={!selected || selected === '__none__' || loading}
             onClick={loadCandidatePrices}
           >
             {t('aiPriceLoad')}
@@ -441,9 +375,10 @@ function AIObservationSearch({
         <>
           <p className="comparison-notice">
             {t('aiPriceSelected')}:{' '}
-            {registeredFoodLabel(candidates?.find(
-              (item) => item.key === selected
-            )?.name ?? '', i18n.language)}
+            {registeredFoodLabel(
+              candidates?.find((item) => item.key === selected)?.name ?? '',
+              i18n.language,
+            )}
           </p>
 
           <ObservationResults rows={rows} scopeLabel={scopeLabel} />
@@ -456,21 +391,22 @@ function AIObservationSearch({
 function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 'receipt' }) {
   const { t, i18n } = useTranslation()
   const isReceipt = kind === 'receipt'
-  const items = isReceipt ? scan.items.filter((item) =>
-    !isExplicitFee(item.name) && !isExplicitFee(item.translations?.ko ?? '')
-  ) : scan.items
+  const items = isReceipt
+    ? scan.items.filter(
+        (item) => !isExplicitFee(item.name) && !isExplicitFee(item.translations?.ko ?? ''),
+      )
+    : scan.items
 
   const [region, setRegion] = useState('')
   const observationRegion = observationRegionFor(region)
-  const scopeLabel = observationRegion !== region
-    ? t('regionGwangjuJeonnam')
-    : t(PRICE_REGIONS.find((entry) => entry.value === region)?.label ?? region)
+  const scopeLabel =
+    observationRegion !== region
+      ? t('regionGwangjuJeonnam')
+      : t(PRICE_REGIONS.find((entry) => entry.value === region)?.label ?? region)
   const [prices, setPrices] = useState<ReferencePrice[] | null>(null)
-  const [observations, setObservations] =
-    useState<ObservationStat[] | null>(null)
+  const [observations, setObservations] = useState<ObservationStat[] | null>(null)
 
-  const [confirmed, setConfirmed] =
-    useState<Record<number, boolean>>({})
+  const [confirmed, setConfirmed] = useState<Record<number, boolean>>({})
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
@@ -487,31 +423,23 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
     setConfirmed({})
 
     const itemNames = Array.from(
-      new Set(
-        items
-          .map((item) => observationKey(item.name))
-          .filter(Boolean)
-      )
+      new Set(items.map((item) => observationKey(item.name)).filter(Boolean)),
     ).slice(0, 60)
 
     try {
-      const [referenceResult, observationResult] =
-        await Promise.allSettled([
-          getJson<{ prices: ReferencePrice[] }>(
-            `/api/reference-prices?region=${encodeURIComponent(region)}`
-          ),
+      const [referenceResult, observationResult] = await Promise.allSettled([
+        getJson<{ prices: ReferencePrice[] }>(
+          `/api/reference-prices?region=${encodeURIComponent(region)}`,
+        ),
 
-          getJson<{ results: ObservationStat[] }>(
-            '/api/observation-stats',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ region: observationRegion, itemNames }),
-            }
-          ),
-        ])
+        getJson<{ results: ObservationStat[] }>('/api/observation-stats', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ region: observationRegion, itemNames }),
+        }),
+      ])
 
       if (referenceResult.status === 'fulfilled') {
         setPrices(referenceResult.value.prices)
@@ -549,7 +477,9 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
         >
           <option value="">{t('chooseRegion')}</option>
           {PRICE_REGIONS.map(({ value, label }) => (
-            <option key={value} value={value}>{t(label)}</option>
+            <option key={value} value={value}>
+              {t(label)}
+            </option>
           ))}
         </select>
       </div>
@@ -564,9 +494,7 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
         {t(loading ? 'loadingPrices' : 'compareReference')}
       </button>
 
-      {isReceipt && (
-        <p className="fp-region-note">{t('homeReceiptReferenceNotice')}</p>
-      )}
+      {isReceipt && <p className="fp-region-note">{t('homeReceiptReferenceNotice')}</p>}
 
       {items.length === 0 && <p className="fp-region-note">{t('noItems')}</p>}
 
@@ -597,22 +525,34 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
         items.map((item, index) => {
           const paidPrice = referenceUnitPrice(item, isReceipt)
           const referenceMatch = selectOfficialReference(
-            prices, region, item.name, item.translations?.ko ?? undefined
+            prices,
+            region,
+            item.name,
+            item.translations?.ko ?? undefined,
           )
           const reference = referenceMatch?.reference
           const unitConflict = reference
-            ? hasExplicitUnitConflict(item.name, item.translations?.ko ?? '', reference.serving_unit)
+            ? hasExplicitUnitConflict(
+                item.name,
+                item.translations?.ko ?? '',
+                reference.serving_unit,
+              )
             : false
 
           const unitMatch = reference?.serving_unit.match(/^(\d+(?:\.\d+)?)(개|줄|인분)$/)
           const unitText = unitMatch
-            ? t(unitMatch[2] === '개' ? 'obsPieces' : unitMatch[2] === '줄' ? 'obsRolls' : 'obsServings', { n: unitMatch[1] })
+            ? t(
+                unitMatch[2] === '개'
+                  ? 'obsPieces'
+                  : unitMatch[2] === '줄'
+                    ? 'obsRolls'
+                    : 'obsServings',
+                { n: unitMatch[1] },
+              )
             : reference?.serving_unit
 
-          const itemObservations = observations?.filter(
-            (row) =>
-              row.item_key === observationKey(item.name)
-          ) ?? []
+          const itemObservations =
+            observations?.filter((row) => row.item_key === observationKey(item.name)) ?? []
 
           const canCompare =
             reference !== undefined &&
@@ -623,36 +563,26 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
             scan.currency === reference.currency
 
           const difference =
-            confirmed[index] &&
-            canCompare &&
-            reference &&
-            paidPrice !== null
-              ? (
-                  (paidPrice - reference.average_price) /
-                  reference.average_price
-                ) * 100
+            confirmed[index] && canCompare && reference && paidPrice !== null
+              ? ((paidPrice - reference.average_price) / reference.average_price) * 100
               : null
 
           return (
             <div className="comparison-item" key={index}>
               <div className="comparison-heading">
                 <div className="item-display-name">
-  <strong>
-    {translatedItemName(item, i18n.language)}
-  </strong>
+                  <strong>{translatedItemName(item, i18n.language)}</strong>
 
-  {translatedItemName(item, i18n.language) !== item.name && (
-    <small>{item.name}</small>
-  )}
-</div>
+                  {translatedItemName(item, i18n.language) !== item.name && (
+                    <small>{item.name}</small>
+                  )}
+                </div>
               </div>
 
               <div className="comparison-prices">
                 <div>
                   <span>{t(isReceipt ? 'receiptPrice' : 'menuPrice')}</span>
-                  <strong>
-                    {formatReferenceMoney(paidPrice, scan.currency, i18n.language)}
-                  </strong>
+                  <strong>{formatReferenceMoney(paidPrice, scan.currency, i18n.language)}</strong>
                 </div>
 
                 {prices !== null && (
@@ -660,7 +590,11 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
                     <span>{t('evidenceOfficial')}</span>
                     <strong>
                       {reference
-                        ? formatReferenceMoney(reference.average_price, reference.currency, i18n.language)
+                        ? formatReferenceMoney(
+                            reference.average_price,
+                            reference.currency,
+                            i18n.language,
+                          )
                         : '-'}
                     </strong>
                   </div>
@@ -671,7 +605,11 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
                 <div className="fp-evidence-source">
                   <div className="fp-evidence-tags">
                     <span className="fp-evidence-tag">
-                      {t(referenceMatch?.method === 'translation' ? 'evidenceTranslationMatch' : 'evidenceNameMatch')}
+                      {t(
+                        referenceMatch?.method === 'translation'
+                          ? 'evidenceTranslationMatch'
+                          : 'evidenceNameMatch',
+                      )}
                     </span>
                     {canCompare && (
                       <span className={`fp-evidence-tag ${confirmed[index] ? '' : 'pending'}`}>
@@ -680,17 +618,20 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
                     )}
                   </div>
                   <p className="fp-evidence-item">
-                    {t('evidenceOfficialItem')}: {registeredFoodLabel(reference.item_name, i18n.language)} · {unitText}
+                    {t('evidenceOfficialItem')}:{' '}
+                    {registeredFoodLabel(reference.item_name, i18n.language)} · {unitText}
                   </p>
                   <div className="reference-source">
-                    {t(PRICE_REGIONS.find((option) => option.value === reference.region)?.label ?? reference.region)}
-                    {' · '}{reference.period_start.slice(0, 7)}
-                    <a
-                      href={reference.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {isOfficialDiningSource(reference.source_name) ? t('langOfficialSource') : reference.source_name}
+                    {t(
+                      PRICE_REGIONS.find((option) => option.value === reference.region)?.label ??
+                        reference.region,
+                    )}
+                    {' · '}
+                    {reference.period_start.slice(0, 7)}
+                    <a href={reference.source_url} target="_blank" rel="noopener noreferrer">
+                      {isOfficialDiningSource(reference.source_name)
+                        ? t('langOfficialSource')
+                        : reference.source_name}
                     </a>
                   </div>
                   <p className="fp-evidence-note">{t('evidenceOfficialLimit')}</p>
@@ -710,8 +651,13 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
                     </label>
                   ) : (
                     <p className="fp-evidence-note">
-                      {t(unitConflict ? 'evidenceUnitConflict' :
-                        paidPrice === null ? 'evidencePriceMissing' : 'evidenceCurrencyMismatch')}
+                      {t(
+                        unitConflict
+                          ? 'evidenceUnitConflict'
+                          : paidPrice === null
+                            ? 'evidencePriceMissing'
+                            : 'evidenceCurrencyMismatch',
+                      )}
                     </p>
                   )}
                 </div>
@@ -722,35 +668,31 @@ function ReferenceResults({ scan, kind }: { scan: ScanResult; kind: 'menu' | 're
               {difference !== null && (
                 <div className="fp-average-delta">
                   <span>{t('evidenceDelta')}</span>
-                  <strong>{difference > 0 ? '+' : ''}{difference.toFixed(1)}%</strong>
+                  <strong>
+                    {difference > 0 ? '+' : ''}
+                    {difference.toFixed(1)}%
+                  </strong>
                 </div>
               )}
 
-              {observations !== null && (
-  itemObservations.length > 0 ? (
-    <CompactObservationResults rows={itemObservations} scopeLabel={scopeLabel} />
-  ) : (
-    <AIObservationSearch
-      key={`${region}-${index}-${item.name}`}
-      region={observationRegion}
-      scopeLabel={scopeLabel}
-      itemName={item.translations?.ko?.trim() || item.name}
-    />
-  )
-)}
+              {observations !== null &&
+                (itemObservations.length > 0 ? (
+                  <CompactObservationResults rows={itemObservations} scopeLabel={scopeLabel} />
+                ) : (
+                  <AIObservationSearch
+                    key={`${region}-${index}-${item.name}`}
+                    region={observationRegion}
+                    scopeLabel={scopeLabel}
+                    itemName={item.translations?.ko?.trim() || item.name}
+                  />
+                ))}
             </div>
           )
         })}
 
-      <p className="comparison-notice">
-        {t('referenceNotice')}
-      </p>
+      <p className="comparison-notice">{t('referenceNotice')}</p>
 
-      {observations !== null && (
-        <p className="comparison-notice">
-          {t('obsNotice')}
-        </p>
-      )}
+      {observations !== null && <p className="comparison-notice">{t('obsNotice')}</p>}
     </>
   )
 }
@@ -772,11 +714,7 @@ export default function ReferencePricePanel({
       </div>
 
       {result?.documentType === kind ? (
-        <ReferenceResults
-          key={JSON.stringify(result)}
-          scan={result}
-          kind={kind}
-        />
+        <ReferenceResults key={JSON.stringify(result)} scan={result} kind={kind} />
       ) : (
         <p>{t(kind === 'receipt' ? 'homeReceiptWaiting' : 'referenceWaiting')}</p>
       )}

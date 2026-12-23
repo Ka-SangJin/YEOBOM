@@ -18,11 +18,16 @@
   font-size: 14px;
   font-weight: 750;
 }
-.fp-home-app .fp-review-reason > strong svg { flex-shrink: 0; }
-.fp-home-app .fp-review-reason > p { margin: 8px 0 0; color: #654d2c; }
+.fp-home-app .fp-review-reason > strong svg {
+  flex-shrink: 0;
+}
+.fp-home-app .fp-review-reason > p {
+  margin: 8px 0 0;
+  color: #654d2c;
+}
 .fp-home-app .fp-review-reason .fp-reason-values {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 10px;
 }
@@ -50,13 +55,19 @@
   font-size: 11px;
 }
 .fp-home-app .fp-result-group.fp-review-group {
-  grid-template-columns: minmax(0,1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 .fp-home-app .fp-review-group > .fp-compare-item {
   width: 100%;
 }
 @media (max-width: 360px) {
-  .fp-home-app .fp-review-reason { padding: 10px; }
-  .fp-home-app .fp-reason-values > div { padding: 7px; }
-  .fp-home-app .fp-reason-values strong { font-size: 14px; }
+  .fp-home-app .fp-review-reason {
+    padding: 10px;
+  }
+  .fp-home-app .fp-reason-values > div {
+    padding: 7px;
+  }
+  .fp-home-app .fp-reason-values strong {
+    font-size: 14px;
+  }
 }

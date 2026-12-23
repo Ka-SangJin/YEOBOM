@@ -8,13 +8,13 @@ export async function suggestMatches(menuNames, receiptNames) {
 
   const embeddingRows = new Map()
   if (needsEmbedding.length && menuNames.length) {
-    const vectors = await getEmbeddings([
-      ...menuNames,
-      ...needsEmbedding.map(({ name }) => name),
-    ])
+    const vectors = await getEmbeddings([...menuNames, ...needsEmbedding.map(({ name }) => name)])
     needsEmbedding.forEach(({ index }, offset) => {
       const query = vectors[menuNames.length + offset]
-      embeddingRows.set(index, menuNames.map((_, i) => cosineSimilarity(query, vectors[i])))
+      embeddingRows.set(
+        index,
+        menuNames.map((_, i) => cosineSimilarity(query, vectors[i])),
+      )
     })
   }
 

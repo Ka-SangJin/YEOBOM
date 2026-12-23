@@ -12,15 +12,10 @@ if (!inputPath) {
 
 const BATCH_SIZE = 24
 
-const outputDir = fileURLToPath(
-  new URL('./.price-index/', import.meta.url)
-)
+const outputDir = fileURLToPath(new URL('./.price-index/', import.meta.url))
 
 function normalizeName(name) {
-  return name
-    .normalize('NFKC')
-    .replace(/\s+/g, '')
-    .toLowerCase()
+  return name.normalize('NFKC').replace(/\s+/g, '').toLowerCase()
 }
 
 async function main() {
@@ -55,12 +50,11 @@ async function main() {
     menuMap.get(key).regions.add(region)
   }
 
-  const catalog = Array.from(menuMap.values())
-    .map((item) => ({
-      name: item.name,
-      key: item.key,
-      regions: Array.from(item.regions),
-    }))
+  const catalog = Array.from(menuMap.values()).map((item) => ({
+    name: item.name,
+    key: item.key,
+    regions: Array.from(item.regions),
+  }))
 
   console.log(`Original rows: ${rows.length}`)
   console.log(`Unique menu names: ${catalog.length}`)
@@ -77,52 +71,37 @@ async function main() {
   for (let i = 0; i < catalog.length; i += BATCH_SIZE) {
     const batch = catalog.slice(i, i + BATCH_SIZE)
 
-    const embeddings = await getEmbeddings(
-      batch.map((item) => item.name)
-    )
+    const embeddings = await getEmbeddings(batch.map((item) => item.name))
 
     if (!vectors) {
       dimension = embeddings[0].length
 
-      vectors = new Float32Array(
-        catalog.length * dimension
-      )
+      vectors = new Float32Array(catalog.length * dimension)
     }
 
     if (
       embeddings.length !== batch.length ||
-      embeddings.some((vector) =>
-        vector.length !== dimension
-      )
+      embeddings.some((vector) => vector.length !== dimension)
     ) {
       throw new Error('Unexpected embedding dimensions.')
     }
 
     for (let j = 0; j < embeddings.length; j++) {
-      vectors.set(
-        embeddings[j],
-        (i + j) * dimension
-      )
+      vectors.set(embeddings[j], (i + j) * dimension)
     }
 
-    const completed = Math.min(
-      i + BATCH_SIZE,
-      catalog.length
-    )
+    const completed = Math.min(i + BATCH_SIZE, catalog.length)
 
-    const progress =
-      completed / catalog.length * 100
+    const progress = (completed / catalog.length) * 100
 
-    console.log(
-      `${completed}/${catalog.length} (${progress.toFixed(1)}%)`
-    )
+    console.log(`${completed}/${catalog.length} (${progress.toFixed(1)}%)`)
   }
 
   await mkdir(outputDir, { recursive: true })
 
   await writeFile(
     new URL('./.price-index/vectors.f32', import.meta.url),
-    Buffer.from(vectors.buffer)
+    Buffer.from(vectors.buffer),
   )
 
   await writeFile(
@@ -132,7 +111,7 @@ async function main() {
       dimension,
       count: catalog.length,
       items: catalog,
-    })
+    }),
   )
 
   console.log('\nPrice index completed!')

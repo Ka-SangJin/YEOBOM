@@ -58,7 +58,12 @@ async function prepareImage(file: File, targetBytes: number): Promise<File> {
       throw new Error('Image could not be resized')
     }
     const longest = Math.max(image.naturalWidth, image.naturalHeight)
-    for (const [maxSize, quality] of [[3000, 0.92], [2600, 0.88], [2200, 0.84], [1800, 0.80]]) {
+    for (const [maxSize, quality] of [
+      [3000, 0.92],
+      [2600, 0.88],
+      [2200, 0.84],
+      [1800, 0.8],
+    ]) {
       const scale = Math.min(1, maxSize / longest)
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
@@ -66,7 +71,7 @@ async function prepareImage(file: File, targetBytes: number): Promise<File> {
       context.fillRect(0, 0, canvas.width, canvas.height)
       context.drawImage(image, 0, 0, canvas.width, canvas.height)
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/jpeg', quality)
+        canvas.toBlob(resolve, 'image/jpeg', quality),
       )
       if (blob && blob.size <= targetBytes) {
         return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })
@@ -86,13 +91,7 @@ type UploadCardProps = {
   setCameraOpen: (open: boolean) => void
 }
 
-function UploadCard({
-  type,
-  result,
-  setResult,
-  cameraOpen,
-  setCameraOpen,
-}: UploadCardProps) {
+function UploadCard({ type, result, setResult, cameraOpen, setCameraOpen }: UploadCardProps) {
   const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -133,8 +132,14 @@ function UploadCard({
         unsupported = true
         continue
       }
-      if (next.some((selection) => selection.file.name === file.name &&
-        selection.file.size === file.size && selection.file.lastModified === file.lastModified)) {
+      if (
+        next.some(
+          (selection) =>
+            selection.file.name === file.name &&
+            selection.file.size === file.size &&
+            selection.file.lastModified === file.lastModified,
+        )
+      ) {
         continue
       }
       if (next.length >= limit) {
@@ -182,24 +187,20 @@ function UploadCard({
         if (data?.code === 'too_many_items') setError('multiTooManyItems')
         else if (data?.code === 'image_limit') setError('multiTooLarge')
         else if (response.status === 429) {
-  setError('requestRateLimit')
-} else if ([502, 503, 504].includes(response.status)) {
-  setError('requestUnavailable')
-} else {
-  setError('failed')
-}
+          setError('requestRateLimit')
+        } else if ([502, 503, 504].includes(response.status)) {
+          setError('requestUnavailable')
+        } else {
+          setError('failed')
+        }
         return
       }
 
       const data: ScanResult = await response.json()
       setResult({ ...data, currency: normalizeCurrency(data.currency) })
     } catch {
-  setError(
-    controller.signal.aborted
-      ? 'requestTimeout'
-      : 'failed'
-  )
-} finally {
+      setError(controller.signal.aborted ? 'requestTimeout' : 'failed')
+    } finally {
       clearTimeout(timer)
       setLoading(false)
     }
@@ -252,14 +253,18 @@ function UploadCard({
       {isMenu && (
         <div className="multi-photo-count">
           <span>{t('multiMenuHint')}</span>
-          <strong>{selections.length}/{limit}</strong>
+          <strong>
+            {selections.length}/{limit}
+          </strong>
         </div>
       )}
 
-      {selections.length > 0 && (
-        result ? (
+      {selections.length > 0 &&
+        (result ? (
           <details className="compact-photo-details">
-            <summary>{isMenu ? t('multiViewPhotos', { n: selections.length }) : t('compactViewPhoto')}</summary>
+            <summary>
+              {isMenu ? t('multiViewPhotos', { n: selections.length }) : t('compactViewPhoto')}
+            </summary>
             {renderPhotos()}
           </details>
         ) : (
@@ -270,8 +275,7 @@ function UploadCard({
               {isMenu ? t('multiSelected', { n: selections.length }) : t('selected')}
             </div>
           </>
-        )
-      )}
+        ))}
 
       <input
         ref={inputRef}
@@ -307,7 +311,8 @@ function UploadCard({
           onClick={() => {
             // Native capture works on mobile, including local Wi-Fi HTTP.
             // Desktop uses a live camera preview rather than file selection.
-            const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+            const mobile =
+              /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
               (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
             if (mobile) {
               if (cameraRef.current) {
@@ -320,7 +325,7 @@ function UploadCard({
           }}
         >
           <Camera size={19} />
-          {t(selections.length ? isMenu ? 'multiTakeAnother' : 'retakePhoto' : 'takePhoto')}
+          {t(selections.length ? (isMenu ? 'multiTakeAnother' : 'retakePhoto') : 'takePhoto')}
         </button>
 
         <button
@@ -333,7 +338,7 @@ function UploadCard({
           }}
         >
           <Upload size={19} />
-          {t(selections.length ? isMenu ? 'multiAddGallery' : 'change' : 'chooseGallery')}
+          {t(selections.length ? (isMenu ? 'multiAddGallery' : 'change') : 'chooseGallery')}
         </button>
       </div>
 
@@ -355,19 +360,17 @@ function UploadCard({
             disabled={loading || cameraOpen}
             onClick={analyzeImage}
           >
-            {loading ? (
-              <LoaderCircle size={19} className="spinner" />
-            ) : (
-              <Sparkles size={19} />
-            )}
+            {loading ? <LoaderCircle size={19} className="spinner" /> : <Sparkles size={19} />}
 
             {t(
               loading
                 ? 'analyzing'
                 : result
                   ? 'compactReanalyze'
-                  : isMenu && selections.length > 1 ? 'multiAnalyze' : 'analyze',
-              { n: selections.length }
+                  : isMenu && selections.length > 1
+                    ? 'multiAnalyze'
+                    : 'analyze',
+              { n: selections.length },
             )}
           </button>
 
@@ -385,20 +388,20 @@ function UploadCard({
         </div>
       )}
 
-      {error && <div className="error-message" role="alert">{t(error)}</div>}
+      {error && (
+        <div className="error-message" role="alert">
+          {t(error)}
+        </div>
+      )}
 
       {result && (
         <div className="compact-scan-result">
           <div className="compact-scan-status">
             <CheckCircle2 size={20} />
-            <strong>
-              {t('compactRecognized', { n: result.items.length })}
-            </strong>
+            <strong>{t('compactRecognized', { n: result.items.length })}</strong>
           </div>
 
-          {result.documentType !== type && (
-            <div className="warning-message">{t('mismatch')}</div>
-          )}
+          {result.documentType !== type && <div className="warning-message">{t('mismatch')}</div>}
 
           <ScanResultEditor result={result} onSave={setResult} />
 
@@ -426,8 +429,7 @@ function App() {
   const [home, setHome] = useState(true)
   const [mode, setMode] = useState<Mode>('menu')
   const [openedCompare, setOpenedCompare] = useState(false)
-  const [comparisonView, setComparisonView] =
-  useState<'comparison' | 'region'>('comparison')
+  const [comparisonView, setComparisonView] = useState<'comparison' | 'region'>('comparison')
   const [demoOpen, setDemoOpen] = useState(false)
 
   function openMode(next: Mode) {
@@ -451,9 +453,26 @@ function App() {
     <div className="app compact-app fp-home-app">
       <header className="header">
         <div className="header-inner">
-          <button type="button" className="logo fp-logo-home" onClick={goHome} aria-label={t('homeBack')}>
+          <button
+            type="button"
+            className="logo fp-logo-home"
+            onClick={goHome}
+            aria-label={t('homeBack')}
+          >
             <ShieldCheck size={31} />
-            <span>{language === 'ko' ? '여봄' : 'YEOBOM'}</span>
+            <div className="fp-brand-copy">
+              <span>{language === 'ko' ? '여봄' : 'YEOBOM'}</span>
+
+              <small className="fp-brand-meaning">
+                {language === 'ko'
+                  ? '여행하며 가격을 살펴봄'
+                  : language === 'ja'
+                    ? '旅先の価格を確かめる'
+                    : language === 'zh'
+                      ? '旅途中看清价格'
+                      : 'Travel with price clarity'}
+              </small>
+            </div>
           </button>
 
           <div className="language-selector">
@@ -480,17 +499,17 @@ function App() {
               <p>{t('description')}</p>
             </section>
             <button
-  type="button"
-  className="fp-demo-start"
-  onClick={() => {
-    setActiveCamera(null)
-    setDemoOpen(true)
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }}
->
-  <Sparkles size={20} />
-  {t('demoStart')}
-</button>
+              type="button"
+              className="fp-demo-start"
+              onClick={() => {
+                setActiveCamera(null)
+                setDemoOpen(true)
+                window.scrollTo({ top: 0, behavior: 'auto' })
+              }}
+            >
+              <Sparkles size={20} />
+              {t('demoStart')}
+            </button>
             <div className="fp-home-menu">
               {homeModes.map(({ id, Icon, title, description }) => (
                 <button
@@ -499,7 +518,9 @@ function App() {
                   className={`fp-home-card fp-home-card-${id}`}
                   onClick={() => openMode(id)}
                 >
-                  <span className="fp-home-icon"><Icon size={24} /></span>
+                  <span className="fp-home-icon">
+                    <Icon size={24} />
+                  </span>
                   <span className="fp-home-card-content">
                     <strong>{t(title)}</strong>
                     <span>{t(description)}</span>
@@ -516,13 +537,18 @@ function App() {
         <div className="fp-workspace" hidden={home}>
           <nav className="fp-workspace-nav" aria-label={t('homeNavigation')}>
             <button type="button" className="fp-back-home" onClick={goHome}>
-              <ArrowLeft size={17} />{t('homeBack')}
+              <ArrowLeft size={17} />
+              {t('homeBack')}
             </button>
             <div className="fp-mode-switch">
               {homeModes.map(({ id, title }) => (
-                <button key={id} type="button" aria-pressed={mode === id}
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={mode === id}
                   className={mode === id ? 'fp-mode-selected' : ''}
-                  onClick={() => openMode(id)}>
+                  onClick={() => openMode(id)}
+                >
                   {t(title)}
                 </button>
               ))}
@@ -533,14 +559,20 @@ function App() {
             <p>{t(page.description)}</p>
           </section>
 
-          <div className={`feature-grid compact-feature-grid ${mode !== 'compare' ? 'fp-single-upload' : ''}`}>
+          <div
+            className={`feature-grid compact-feature-grid ${mode !== 'compare' ? 'fp-single-upload' : ''}`}
+          >
             <div className="fp-upload-slot" hidden={mode === 'receipt'}>
               <UploadCard
                 type="menu"
                 result={menuResult}
                 setResult={setMenuResult}
                 cameraOpen={activeCamera === 'menu'}
-                setCameraOpen={(open) => setActiveCamera((previous) => open ? 'menu' : previous === 'menu' ? null : previous)}
+                setCameraOpen={(open) =>
+                  setActiveCamera((previous) =>
+                    open ? 'menu' : previous === 'menu' ? null : previous,
+                  )
+                }
               />
             </div>
             <div className="fp-upload-slot" hidden={mode === 'menu'}>
@@ -549,54 +581,62 @@ function App() {
                 result={receiptResult}
                 setResult={setReceiptResult}
                 cameraOpen={activeCamera === 'receipt'}
-                setCameraOpen={(open) => setActiveCamera((previous) => open ? 'receipt' : previous === 'receipt' ? null : previous)}
+                setCameraOpen={(open) =>
+                  setActiveCamera((previous) =>
+                    open ? 'receipt' : previous === 'receipt' ? null : previous,
+                  )
+                }
               />
             </div>
           </div>
 
           {mode !== 'compare' && (
-            <button type="button" className="fp-open-comparison" onClick={() => openMode('compare')}>
-              <ShieldCheck size={19} />{t(mode === 'menu' ? 'homeCompareReceipt' : 'homeCompareMenu')}
+            <button
+              type="button"
+              className="fp-open-comparison"
+              onClick={() => openMode('compare')}
+            >
+              <ShieldCheck size={19} />
+              {t(mode === 'menu' ? 'homeCompareReceipt' : 'homeCompareMenu')}
               <ArrowRight size={17} />
             </button>
           )}
-{mode === 'compare' && (
-  <div className="fp-mode-switch fp-result-tabs">
-    <button
-      type="button"
-      aria-pressed={comparisonView === 'comparison'}
-      className={comparisonView === 'comparison' ? 'fp-mode-selected' : ''}
-      onClick={() => setComparisonView('comparison')}
-    >
-      {t('comparisonTitle')}
-    </button>
+          {mode === 'compare' && (
+            <div className="fp-mode-switch fp-result-tabs">
+              <button
+                type="button"
+                aria-pressed={comparisonView === 'comparison'}
+                className={comparisonView === 'comparison' ? 'fp-mode-selected' : ''}
+                onClick={() => setComparisonView('comparison')}
+              >
+                {t('comparisonTitle')}
+              </button>
 
-    <button
-      type="button"
-      aria-pressed={comparisonView === 'region'}
-      className={comparisonView === 'region' ? 'fp-mode-selected' : ''}
-      onClick={() => setComparisonView('region')}
-    >
-      {t('referenceTitle')}
-    </button>
-  </div>
-)}
-          <div className={`fairprice-comparison-grid ${mode !== 'compare' ? 'fp-single-comparison' : ''}`}>
+              <button
+                type="button"
+                aria-pressed={comparisonView === 'region'}
+                className={comparisonView === 'region' ? 'fp-mode-selected' : ''}
+                onClick={() => setComparisonView('region')}
+              >
+                {t('referenceTitle')}
+              </button>
+            </div>
+          )}
+          <div
+            className={`fairprice-comparison-grid ${mode !== 'compare' ? 'fp-single-comparison' : ''}`}
+          >
             {openedCompare && (
               <div
-  hidden={mode !== 'compare' || comparisonView !== 'comparison'}
-  className="fp-panel-slot"
->
+                hidden={mode !== 'compare' || comparisonView !== 'comparison'}
+                className="fp-panel-slot"
+              >
                 <ComparisonPanel menu={menuResult} receipt={receiptResult} />
               </div>
             )}
             <div
-  className="fp-panel-slot"
-  hidden={
-    mode === 'receipt' ||
-    (mode === 'compare' && comparisonView !== 'region')
-  }
->
+              className="fp-panel-slot"
+              hidden={mode === 'receipt' || (mode === 'compare' && comparisonView !== 'region')}
+            >
               <ReferencePricePanel result={menuResult} kind="menu" />
             </div>
             <div className="fp-panel-slot" hidden={mode !== 'receipt'}>

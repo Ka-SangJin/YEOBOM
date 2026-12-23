@@ -43,7 +43,10 @@
   margin: 10px 0;
   font-size: 12px;
 }
-.fp-reference-availability strong { color: #334155; font-size: 13px; }
+.fp-reference-availability strong {
+  color: #334155;
+  font-size: 13px;
+}
 .fp-region-note {
   margin: 8px 0;
   color: #64748b;

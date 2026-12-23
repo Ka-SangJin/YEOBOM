@@ -47,8 +47,13 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
         stream?.getTracks().forEach((track) => track.stop())
         if (!active) return
         const name = err instanceof DOMException ? err.name : ''
-        setError(name === 'NotAllowedError' ? 'webcamPermission' :
-          name === 'NotFoundError' ? 'webcamNotFound' : 'webcamUnavailable')
+        setError(
+          name === 'NotAllowedError'
+            ? 'webcamPermission'
+            : name === 'NotFoundError'
+              ? 'webcamNotFound'
+              : 'webcamUnavailable',
+        )
       }
     }, 0)
 
@@ -72,14 +77,17 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
       const ctx = canvas.getContext('2d')
       if (!ctx) throw new Error('Canvas unavailable')
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.93))
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.93),
+      )
       if (!blob) throw new Error('Photo failed')
       if (activeRef.current) {
         onCapture(new File([blob], `webcam-${Date.now()}.jpg`, { type: 'image/jpeg' }))
       }
     } catch {
       if (activeRef.current) {
-        if (video.srcObject instanceof MediaStream) video.srcObject.getTracks().forEach((track) => track.stop())
+        if (video.srcObject instanceof MediaStream)
+          video.srcObject.getTracks().forEach((track) => track.stop())
         setReady(false)
         setError('webcamCaptureFailed')
       }
@@ -92,7 +100,12 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
     <div className="fp-webcam">
       <div className="fp-webcam-heading">
         <strong>{t('webcamTitle')}</strong>
-        <button type="button" className="fp-webcam-close" onClick={onClose} aria-label={t('webcamClose')}>
+        <button
+          type="button"
+          className="fp-webcam-close"
+          onClick={onClose}
+          aria-label={t('webcamClose')}
+        >
           <X size={20} />
         </button>
       </div>
@@ -110,20 +123,34 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
         <div className="fp-webcam-error" role="alert">
           <p>{t(error)}</p>
           <p>{t('webcamGalleryHint')}</p>
-          <button type="button" className="fp-webcam-secondary" onClick={() => {
-            setReady(false)
-            setError(null)
-            setRetry((value) => value + 1)
-          }}>{t('webcamRetry')}</button>
+          <button
+            type="button"
+            className="fp-webcam-secondary"
+            onClick={() => {
+              setReady(false)
+              setError(null)
+              setRetry((value) => value + 1)
+            }}
+          >
+            {t('webcamRetry')}
+          </button>
         </div>
       ) : (
         <>
-          {!ready && <p className="fp-webcam-wait" role="status">
-            <LoaderCircle size={16} className="spinner" />{t('webcamLoading')}
-          </p>}
-          <button type="button" className="fp-webcam-shutter" disabled={!ready || capturing}
-            onClick={() => void capture()}>
-            <Camera size={19} />{t('webcamCapture')}
+          {!ready && (
+            <p className="fp-webcam-wait" role="status">
+              <LoaderCircle size={16} className="spinner" />
+              {t('webcamLoading')}
+            </p>
+          )}
+          <button
+            type="button"
+            className="fp-webcam-shutter"
+            disabled={!ready || capturing}
+            onClick={() => void capture()}
+          >
+            <Camera size={19} />
+            {t('webcamCapture')}
           </button>
         </>
       )}

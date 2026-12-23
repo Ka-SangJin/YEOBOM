@@ -1,4 +1,3 @@
-
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
@@ -30,7 +29,8 @@ const resources = {
       change: 'Change photo',
       remove: 'Remove',
       selected: 'Photo selected.',
-      privacy: 'Images are sent to the Gemini API for analysis. Cover personal and payment information before uploading.',
+      privacy:
+        'Images are sent to the Gemini API for analysis. Cover personal and payment information before uploading.',
     },
   },
   ja: {
@@ -138,18 +138,9 @@ const analysisTranslations = {
   },
 }
 
-Object.entries(analysisTranslations).forEach(
-  ([language, translations]) => {
-    i18n.addResourceBundle(
-      language,
-      'translation',
-      translations,
-      true,
-      true
-    )
-  }
-)
-
+Object.entries(analysisTranslations).forEach(([language, translations]) => {
+  i18n.addResourceBundle(language, 'translation', translations, true, true)
+})
 
 const matchingTranslations = {
   ko: {
@@ -190,17 +181,9 @@ const matchingTranslations = {
   },
 }
 
-Object.entries(matchingTranslations).forEach(
-  ([language, translations]) => {
-    i18n.addResourceBundle(
-      language,
-      'translation',
-      translations,
-      true,
-      true
-    )
-  }
-)
+Object.entries(matchingTranslations).forEach(([language, translations]) => {
+  i18n.addResourceBundle(language, 'translation', translations, true, true)
+})
 
 const referenceTranslations = {
   ko: {
@@ -227,7 +210,8 @@ const referenceTranslations = {
     noReference: 'No reference data',
     confirmUnit: 'I confirm the serving units are equivalent.',
     averageDifference: 'Difference from average',
-    referenceNotice: 'Reference prices are regional averages from the survey period and may differ from current prices.',
+    referenceNotice:
+      'Reference prices are regional averages from the survey period and may differ from current prices.',
   },
   ja: {
     referenceTitle: '地域別価格比較',
@@ -257,176 +241,263 @@ const referenceTranslations = {
   },
 }
 
-Object.entries(referenceTranslations).forEach(
-  ([language, translations]) => {
-    i18n.addResourceBundle(
-      language,
-      'translation',
-      translations,
-      true,
-      true
-    )
-  }
+Object.entries(referenceTranslations).forEach(([language, translations]) => {
+  i18n.addResourceBundle(language, 'translation', translations, true, true)
+})
+i18n.addResourceBundle(
+  'ko',
+  'translation',
+  {
+    comparisonTitle: '메뉴판·영수증 가격 비교',
+    comparisonWaiting: '메뉴판과 영수증을 모두 분석해 주세요.',
+    menuPrice: '메뉴판 가격',
+  },
+  true,
+  true,
 )
-i18n.addResourceBundle('ko', 'translation', {
-  comparisonTitle: '메뉴판·영수증 가격 비교',
-  comparisonWaiting: '메뉴판과 영수증을 모두 분석해 주세요.',
-  menuPrice: '메뉴판 가격',
-}, true, true)
 
-i18n.addResourceBundle('en', 'translation', {
-  comparisonTitle: 'Menu and Receipt Comparison',
-  comparisonWaiting: 'Please scan both the menu and receipt.',
-  menuPrice: 'Menu Price',
-}, true, true)
+i18n.addResourceBundle(
+  'en',
+  'translation',
+  {
+    comparisonTitle: 'Menu and Receipt Comparison',
+    comparisonWaiting: 'Please scan both the menu and receipt.',
+    menuPrice: 'Menu Price',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ja', 'translation', {
-  comparisonTitle: 'メニューとレシートの価格比較',
-  comparisonWaiting: 'メニューとレシートを読み取ってください。',
-  menuPrice: 'メニュー価格',
-}, true, true)
+i18n.addResourceBundle(
+  'ja',
+  'translation',
+  {
+    comparisonTitle: 'メニューとレシートの価格比較',
+    comparisonWaiting: 'メニューとレシートを読み取ってください。',
+    menuPrice: 'メニュー価格',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('zh', 'translation', {
-  comparisonTitle: '菜单与收据价格对比',
-  comparisonWaiting: '请扫描菜单和收据。',
-  menuPrice: '菜单价格',
-}, true, true)
+i18n.addResourceBundle(
+  'zh',
+  'translation',
+  {
+    comparisonTitle: '菜单与收据价格对比',
+    comparisonWaiting: '请扫描菜单和收据。',
+    menuPrice: '菜单价格',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ko', 'translation', {
-  obsTitle: '착한가격업소 등록 가격',
-  obsSample: '{{n}}개 업소',
-  obsUnknownUnit: '판매 단위 미확인',
-  obsPieces: '{{n}}개',
-  obsRolls: '{{n}}줄',
-  obsServings: '{{n}}인분',
-  obsMin: '최저 가격',
-  obsMax: '최고 가격',
-  obsMedian: '중앙값',
-  obsMiddle: '중간 50% 가격',
-  obsSource: '행정안전부 착한가격업소 현황',
-  obsUnknownNotice: '판매 단위가 불명확하므로 참고용입니다.',
-  obsSmallSample: '표본이 적어 대표성이 제한적입니다.',
-  obsNotice: '착한가격업소 가격은 일반 음식점의 평균 가격이나 적정가격을 의미하지 않습니다.',
-}, true, true)
+i18n.addResourceBundle(
+  'ko',
+  'translation',
+  {
+    obsTitle: '착한가격업소 등록 가격',
+    obsSample: '{{n}}개 업소',
+    obsUnknownUnit: '판매 단위 미확인',
+    obsPieces: '{{n}}개',
+    obsRolls: '{{n}}줄',
+    obsServings: '{{n}}인분',
+    obsMin: '최저 가격',
+    obsMax: '최고 가격',
+    obsMedian: '중앙값',
+    obsMiddle: '중간 50% 가격',
+    obsSource: '행정안전부 착한가격업소 현황',
+    obsUnknownNotice: '판매 단위가 불명확하므로 참고용입니다.',
+    obsSmallSample: '표본이 적어 대표성이 제한적입니다.',
+    obsNotice: '착한가격업소 가격은 일반 음식점의 평균 가격이나 적정가격을 의미하지 않습니다.',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('en', 'translation', {
-  obsTitle: 'Good Price Stores',
-  obsSample: '{{n}} stores',
-  obsUnknownUnit: 'Unverified serving size',
-  obsPieces: '{{n}} piece(s)',
-  obsRolls: '{{n}} roll(s)',
-  obsServings: '{{n}} serving(s)',
-  obsMin: 'Lowest price',
-  obsMax: 'Highest price',
-  obsMedian: 'Median price',
-  obsMiddle: 'Middle 50% of prices',
-  obsSource: 'MOIS Good Price Stores',
-  obsUnknownNotice: 'Serving sizes are unverified. For reference only.',
-  obsSmallSample: 'Limited sample size.',
-  obsNotice: 'Good Price Store prices do not represent the general market average or fair price.',
-}, true, true)
+i18n.addResourceBundle(
+  'en',
+  'translation',
+  {
+    obsTitle: 'Good Price Stores',
+    obsSample: '{{n}} stores',
+    obsUnknownUnit: 'Unverified serving size',
+    obsPieces: '{{n}} piece(s)',
+    obsRolls: '{{n}} roll(s)',
+    obsServings: '{{n}} serving(s)',
+    obsMin: 'Lowest price',
+    obsMax: 'Highest price',
+    obsMedian: 'Median price',
+    obsMiddle: 'Middle 50% of prices',
+    obsSource: 'MOIS Good Price Stores',
+    obsUnknownNotice: 'Serving sizes are unverified. For reference only.',
+    obsSmallSample: 'Limited sample size.',
+    obsNotice: 'Good Price Store prices do not represent the general market average or fair price.',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ja', 'translation', {
-  obsTitle: '低価格認定店舗の登録価格',
-  obsSample: '{{n}}店舗',
-  obsUnknownUnit: '販売単位未確認',
-  obsPieces: '{{n}}個',
-  obsRolls: '{{n}}本',
-  obsServings: '{{n}}人前',
-  obsMin: '最低価格',
-  obsMax: '最高価格',
-  obsMedian: '中央値',
-  obsMiddle: '中央50%の価格',
-  obsSource: '韓国行政安全部',
-  obsUnknownNotice: '販売単位が不明なため参考情報です。',
-  obsSmallSample: 'サンプル数が限られています。',
-  obsNotice: '低価格認定店舗の価格は一般的な市場平均や適正価格を示すものではありません。',
-}, true, true)
+i18n.addResourceBundle(
+  'ja',
+  'translation',
+  {
+    obsTitle: '低価格認定店舗の登録価格',
+    obsSample: '{{n}}店舗',
+    obsUnknownUnit: '販売単位未確認',
+    obsPieces: '{{n}}個',
+    obsRolls: '{{n}}本',
+    obsServings: '{{n}}人前',
+    obsMin: '最低価格',
+    obsMax: '最高価格',
+    obsMedian: '中央値',
+    obsMiddle: '中央50%の価格',
+    obsSource: '韓国行政安全部',
+    obsUnknownNotice: '販売単位が不明なため参考情報です。',
+    obsSmallSample: 'サンプル数が限られています。',
+    obsNotice: '低価格認定店舗の価格は一般的な市場平均や適正価格を示すものではありません。',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('zh', 'translation', {
-  obsTitle: '实惠认证商家登记价格',
-  obsSample: '{{n}}家商户',
-  obsUnknownUnit: '销售单位未确认',
-  obsPieces: '{{n}}个',
-  obsRolls: '{{n}}卷',
-  obsServings: '{{n}}份',
-  obsMin: '最低价格',
-  obsMax: '最高价格',
-  obsMedian: '中位数',
-  obsMiddle: '中间50%的价格',
-  obsSource: '韩国行政安全部',
-  obsUnknownNotice: '销售单位不明确，仅供参考。',
-  obsSmallSample: '样本数量有限。',
-  obsNotice: '实惠认证商家的价格不代表一般市场均价或合理价格。',
-}, true, true)
+i18n.addResourceBundle(
+  'zh',
+  'translation',
+  {
+    obsTitle: '实惠认证商家登记价格',
+    obsSample: '{{n}}家商户',
+    obsUnknownUnit: '销售单位未确认',
+    obsPieces: '{{n}}个',
+    obsRolls: '{{n}}卷',
+    obsServings: '{{n}}份',
+    obsMin: '最低价格',
+    obsMax: '最高价格',
+    obsMedian: '中位数',
+    obsMiddle: '中间50%的价格',
+    obsSource: '韩国行政安全部',
+    obsUnknownNotice: '销售单位不明确，仅供参考。',
+    obsSmallSample: '样本数量有限。',
+    obsNotice: '实惠认证商家的价格不代表一般市场均价或合理价格。',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ko', 'translation', {
-  aiPriceSearch: 'AI 유사 품목 검색',
-  aiPriceCandidates: '유사 메뉴 후보',
-  aiPriceChoose: '메뉴 선택',
-  aiPriceAlias: '별칭 일치',
-  aiPriceNoMatch: '일치하는 메뉴 없음',
-  aiPriceConfirm: '동일한 음식인지 확인해 주세요.',
-  aiPriceLoad: '선택 품목 가격 조회',
-  aiPriceSelected: '선택한 비교 품목',
-}, true, true)
+i18n.addResourceBundle(
+  'ko',
+  'translation',
+  {
+    aiPriceSearch: 'AI 유사 품목 검색',
+    aiPriceCandidates: '유사 메뉴 후보',
+    aiPriceChoose: '메뉴 선택',
+    aiPriceAlias: '별칭 일치',
+    aiPriceNoMatch: '일치하는 메뉴 없음',
+    aiPriceConfirm: '동일한 음식인지 확인해 주세요.',
+    aiPriceLoad: '선택 품목 가격 조회',
+    aiPriceSelected: '선택한 비교 품목',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('en', 'translation', {
-  aiPriceSearch: 'AI Similar Menu Search',
-  aiPriceCandidates: 'Suggested Items',
-  aiPriceChoose: 'Select an item',
-  aiPriceAlias: 'Alias match',
-  aiPriceNoMatch: 'No matching item',
-  aiPriceConfirm: 'Please verify that this is the same dish.',
-  aiPriceLoad: 'Check selected item prices',
-  aiPriceSelected: 'Selected comparison item',
-}, true, true)
+i18n.addResourceBundle(
+  'en',
+  'translation',
+  {
+    aiPriceSearch: 'AI Similar Menu Search',
+    aiPriceCandidates: 'Suggested Items',
+    aiPriceChoose: 'Select an item',
+    aiPriceAlias: 'Alias match',
+    aiPriceNoMatch: 'No matching item',
+    aiPriceConfirm: 'Please verify that this is the same dish.',
+    aiPriceLoad: 'Check selected item prices',
+    aiPriceSelected: 'Selected comparison item',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ja', 'translation', {
-  aiPriceSearch: 'AI類似メニュー検索',
-  aiPriceCandidates: 'メニュー候補',
-  aiPriceChoose: 'メニューを選択',
-  aiPriceAlias: '別名一致',
-  aiPriceNoMatch: '該当メニューなし',
-  aiPriceConfirm: '同じ料理であることを確認してください。',
-  aiPriceLoad: '選択した商品の価格を確認',
-  aiPriceSelected: '選択した比較対象',
-}, true, true)
+i18n.addResourceBundle(
+  'ja',
+  'translation',
+  {
+    aiPriceSearch: 'AI類似メニュー検索',
+    aiPriceCandidates: 'メニュー候補',
+    aiPriceChoose: 'メニューを選択',
+    aiPriceAlias: '別名一致',
+    aiPriceNoMatch: '該当メニューなし',
+    aiPriceConfirm: '同じ料理であることを確認してください。',
+    aiPriceLoad: '選択した商品の価格を確認',
+    aiPriceSelected: '選択した比較対象',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('zh', 'translation', {
-  aiPriceSearch: 'AI相似菜品搜索',
-  aiPriceCandidates: '相似菜品候选',
-  aiPriceChoose: '选择菜品',
-  aiPriceAlias: '别名匹配',
-  aiPriceNoMatch: '没有匹配菜品',
-  aiPriceConfirm: '请确认是否为同一道菜。',
-  aiPriceLoad: '查询所选菜品价格',
-  aiPriceSelected: '所选比较菜品',
-}, true, true)
+i18n.addResourceBundle(
+  'zh',
+  'translation',
+  {
+    aiPriceSearch: 'AI相似菜品搜索',
+    aiPriceCandidates: '相似菜品候选',
+    aiPriceChoose: '选择菜品',
+    aiPriceAlias: '别名匹配',
+    aiPriceNoMatch: '没有匹配菜品',
+    aiPriceConfirm: '请确认是否为同一道菜。',
+    aiPriceLoad: '查询所选菜品价格',
+    aiPriceSelected: '所选比较菜品',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ko', 'translation', {
-  takePhoto: '카메라 촬영',
-  retakePhoto: '다시 촬영',
-  chooseGallery: '갤러리에서 선택',
-}, true, true)
+i18n.addResourceBundle(
+  'ko',
+  'translation',
+  {
+    takePhoto: '카메라 촬영',
+    retakePhoto: '다시 촬영',
+    chooseGallery: '갤러리에서 선택',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('en', 'translation', {
-  takePhoto: 'Take a Photo',
-  retakePhoto: 'Retake Photo',
-  chooseGallery: 'Choose from Gallery',
-}, true, true)
+i18n.addResourceBundle(
+  'en',
+  'translation',
+  {
+    takePhoto: 'Take a Photo',
+    retakePhoto: 'Retake Photo',
+    chooseGallery: 'Choose from Gallery',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('ja', 'translation', {
-  takePhoto: 'カメラで撮影',
-  retakePhoto: '撮り直す',
-  chooseGallery: '写真を選択',
-}, true, true)
+i18n.addResourceBundle(
+  'ja',
+  'translation',
+  {
+    takePhoto: 'カメラで撮影',
+    retakePhoto: '撮り直す',
+    chooseGallery: '写真を選択',
+  },
+  true,
+  true,
+)
 
-i18n.addResourceBundle('zh', 'translation', {
-  takePhoto: '拍照',
-  retakePhoto: '重新拍照',
-  chooseGallery: '从相册选择',
-}, true, true)
-
+i18n.addResourceBundle(
+  'zh',
+  'translation',
+  {
+    takePhoto: '拍照',
+    retakePhoto: '重新拍照',
+    chooseGallery: '从相册选择',
+  },
+  true,
+  true,
+)
 
 export default i18n

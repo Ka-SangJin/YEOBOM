@@ -9,11 +9,7 @@ const labels = {
   zh: ['播放韩语语音', '停止播放', '无法播放语音。'],
 }
 
-export default function KoreanSpeechButton({
-  text,
-}: {
-  text: string
-}) {
+export default function KoreanSpeechButton({ text }: { text: string }) {
   const { i18n } = useTranslation()
   const language = i18n.language.split('-')[0]
   const words = labels[language as keyof typeof labels] ?? labels.en
@@ -54,13 +50,9 @@ export default function KoreanSpeechButton({
       utterance.rate = 0.9
 
       const voices = window.speechSynthesis.getVoices()
-      const koreanVoices = voices.filter(
-        (voice) => voice.lang.toLowerCase().startsWith('ko')
-      )
+      const koreanVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith('ko'))
 
-      const voice =
-        koreanVoices.find((voice) => voice.localService) ??
-        koreanVoices[0]
+      const voice = koreanVoices.find((voice) => voice.localService) ?? koreanVoices[0]
 
       if (voice) utterance.voice = voice
 
@@ -91,11 +83,7 @@ export default function KoreanSpeechButton({
 
   return (
     <>
-      <button
-        type="button"
-        className="fp-tts-button"
-        onClick={speak}
-      >
+      <button type="button" className="fp-tts-button" onClick={speak}>
         {playing ? <Square size={17} /> : <Volume2 size={19} />}
         {playing ? words[1] : words[0]}
       </button>

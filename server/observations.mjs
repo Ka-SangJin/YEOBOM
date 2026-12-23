@@ -9,18 +9,14 @@ let supabase
 
 function getClient() {
   if (!supabase) {
-    supabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_PUBLISHABLE_KEY,
-      {
-        db: { schema: 'fairprice' },
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      }
-    )
+    supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+      db: { schema: 'fairprice' },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    })
   }
 
   return supabase
@@ -37,25 +33,17 @@ router.post('/', async (req, res) => {
       !Array.isArray(itemNames) ||
       itemNames.length === 0 ||
       itemNames.length > 60 ||
-      itemNames.some(
-        name =>
-          typeof name !== 'string' ||
-          !name.trim() ||
-          name.length > 200
-      )
+      itemNames.some((name) => typeof name !== 'string' || !name.trim() || name.length > 200)
     ) {
       return res.status(400).json({
         error: 'Invalid request.',
       })
     }
 
-    const { data, error } = await getClient().rpc(
-      'get_observation_stats',
-      {
-        p_region: region.trim(),
-        p_names: itemNames.map(name => name.trim()),
-      }
-    )
+    const { data, error } = await getClient().rpc('get_observation_stats', {
+      p_region: region.trim(),
+      p_names: itemNames.map((name) => name.trim()),
+    })
 
     if (error) throw error
 

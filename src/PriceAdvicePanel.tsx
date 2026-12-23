@@ -21,12 +21,14 @@ type AdviceState =
 function isAdvice(value: unknown): value is Advice {
   if (!value || typeof value !== 'object') return false
   const data = value as Record<string, unknown>
-  return typeof data.summary === 'string' &&
+  return (
+    typeof data.summary === 'string' &&
     Array.isArray(data.checks) &&
     data.checks.every((check) => typeof check === 'string') &&
     typeof data.koreanMessage === 'string' &&
     typeof data.messageTranslation === 'string' &&
     typeof data.nextStep === 'string'
+  )
 }
 
 export default function PriceAdvicePanel({
@@ -58,7 +60,11 @@ export default function PriceAdvicePanel({
       const cached = cache.current.get(request)
       if (cached) {
         setState({ key: request, status: 'done', advice: cached })
-        onAdviceReady?.({ key: request, koreanMessage: cached.koreanMessage, messageTranslation: cached.messageTranslation })
+        onAdviceReady?.({
+          key: request,
+          koreanMessage: cached.koreanMessage,
+          messageTranslation: cached.messageTranslation,
+        })
         return
       }
       setState({ key: request, status: 'loading' })
@@ -76,7 +82,11 @@ export default function PriceAdvicePanel({
         if (!active) return
         cache.current.set(request, data)
         setState({ key: request, status: 'done', advice: data })
-        onAdviceReady?.({ key: request, koreanMessage: data.koreanMessage, messageTranslation: data.messageTranslation })
+        onAdviceReady?.({
+          key: request,
+          koreanMessage: data.koreanMessage,
+          messageTranslation: data.messageTranslation,
+        })
       } catch {
         if (active) setState({ key: request, status: 'error' })
       } finally {
@@ -107,22 +117,33 @@ export default function PriceAdvicePanel({
 
   return (
     <section className="fp-advice">
-      <h3><Sparkles size={19} />{t('adviceTitle')}</h3>
+      <h3>
+        <Sparkles size={19} />
+        {t('adviceTitle')}
+      </h3>
       {advice ? (
         <>
           <p className="fp-advice-summary">{advice.summary}</p>
           <strong className="fp-advice-label">{t('adviceChecks')}</strong>
-          <ul>{advice.checks.map((check, index) => <li key={index}>{check}</li>)}</ul>
+          <ul>
+            {advice.checks.map((check, index) => (
+              <li key={index}>{check}</li>
+            ))}
+          </ul>
           <div className="fp-advice-message">
             <strong>{t('adviceShowStaff')}</strong>
-            <p className="fp-korean-message" lang="ko">{advice.koreanMessage}</p>
-            <KoreanSpeechButton
-  key={advice.koreanMessage}
-  text={advice.koreanMessage}
-/>
+            <p className="fp-korean-message" lang="ko">
+              {advice.koreanMessage}
+            </p>
+            <KoreanSpeechButton key={advice.koreanMessage} text={advice.koreanMessage} />
             {language !== 'ko' && <p>{advice.messageTranslation}</p>}
-            <button type="button" className="fp-reset-match" onClick={() => void copyMessage(advice.koreanMessage)}>
-              <Copy size={15} />{t('adviceCopy')}
+            <button
+              type="button"
+              className="fp-reset-match"
+              onClick={() => void copyMessage(advice.koreanMessage)}
+            >
+              <Copy size={15} />
+              {t('adviceCopy')}
             </button>
             {copyStatus?.key === request && (
               <small role="status">{t(copyStatus.ok ? 'adviceCopied' : 'adviceCopyFailed')}</small>
@@ -135,14 +156,21 @@ export default function PriceAdvicePanel({
         <div className="fp-advice-fallback">
           <p>{t('adviceUnavailable')}</p>
           <p>{t('adviceFallback')}</p>
-          <button type="button" className="fp-reset-match" onClick={() => {
-            setState({ key: request, status: 'loading' })
-            setRetry((value) => value + 1)
-          }}>{t('cmpRetry')}</button>
+          <button
+            type="button"
+            className="fp-reset-match"
+            onClick={() => {
+              setState({ key: request, status: 'loading' })
+              setRetry((value) => value + 1)
+            }}
+          >
+            {t('cmpRetry')}
+          </button>
         </div>
       ) : (
         <div className="fp-advice-loading" role="status">
-          <LoaderCircle size={17} className="spinner" />{t('adviceLoading')}
+          <LoaderCircle size={17} className="spinner" />
+          {t('adviceLoading')}
         </div>
       )}
       <small className="fp-advice-caution">{t('adviceCaution')}</small>

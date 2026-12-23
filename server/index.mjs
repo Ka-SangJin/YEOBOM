@@ -30,16 +30,16 @@ const resultSchema = z.object({
   items: z.array(
     z.object({
       name: z.string(),
-translations: z.object({
-  ko: z.string().nullable(),
-  en: z.string().nullable(),
-  ja: z.string().nullable(),
-  zh: z.string().nullable(),
-}),
-quantity: z.number().nullable(),
+      translations: z.object({
+        ko: z.string().nullable(),
+        en: z.string().nullable(),
+        ja: z.string().nullable(),
+        zh: z.string().nullable(),
+      }),
+      quantity: z.number().nullable(),
       unitPrice: z.number().nullable(),
       lineTotal: z.number().nullable(),
-    })
+    }),
   ),
   total: z.number().nullable(),
 })
@@ -90,10 +90,7 @@ app.use('/api', apiLimiter)
 app.use(['/api/scan', '/api/menu-scan'], scanLimiter)
 app.use('/api/price-advice', adviceLimiter)
 
-app.use(
-  ['/api/scan', '/api/menu-scan', '/api/price-advice'],
-  aiDailyLimiter
-)
+app.use(['/api/scan', '/api/menu-scan', '/api/price-advice'], aiDailyLimiter)
 
 app.post('/api/scan', upload.single('image'), async (req, res) => {
   if (!req.file) {
@@ -102,11 +99,7 @@ app.post('/api/scan', upload.single('image'), async (req, res) => {
     })
   }
 
-  const allowedTypes = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-  ]
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
 
   if (!allowedTypes.includes(req.file.mimetype)) {
     return res.status(400).json({
@@ -177,9 +170,7 @@ For every item:
       },
     })
 
-    const parsed = resultSchema.parse(
-      JSON.parse(result.output_text)
-    )
+    const parsed = resultSchema.parse(JSON.parse(result.output_text))
 
     res.json(parsed)
   } catch (error) {
@@ -191,46 +182,39 @@ For every item:
   }
 })
 
-app.post(
-  '/api/match',
-  express.json({ limit: '64kb' }),
-  async (req, res) => {
-    const schema = z.object({
-      menuNames: z.array(
-        z.string().trim().min(1).max(200)
-      ).min(1).max(60),
-      receiptNames: z.array(
-        z.string().trim().min(1).max(200)
-      ).min(1).max(60),
+app.post('/api/match', express.json({ limit: '64kb' }), async (req, res) => {
+  const schema = z.object({
+    menuNames: z.array(z.string().trim().min(1).max(200)).min(1).max(60),
+    receiptNames: z.array(z.string().trim().min(1).max(200)).min(1).max(60),
+  })
+
+  const parsed = schema.safeParse(req.body)
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Invalid product names.',
     })
-
-    const parsed = schema.safeParse(req.body)
-
-    if (!parsed.success) {
-      return res.status(400).json({
-        error: 'Invalid product names.',
-      })
-    }
-
-    try {
-      const results = await suggestMatches(
-        parsed.data.menuNames,
-        parsed.data.receiptNames
-      )
-
-      res.json({ results })
-    } catch (error) {
-      console.error('Embedding analysis failed:', error.name)
-
-      res.status(500).json({
-        error: 'Product matching failed.',
-      })
-    }
   }
-)
+
+  try {
+    const results = await suggestMatches(parsed.data.menuNames, parsed.data.receiptNames)
+
+    res.json({ results })
+  } catch (error) {
+    console.error('Embedding analysis failed:', error.name)
+
+    res.status(500).json({
+      error: 'Product matching failed.',
+    })
+  }
+})
 
 app.get('/api/reference-prices', async (req, res) => {
-  const parsed = z.string().trim().min(1).max(100)
+  const parsed = z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
     .safeParse(req.query.region ?? '서울')
 
   if (!parsed.success) {

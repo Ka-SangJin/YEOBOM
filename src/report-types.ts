@@ -20,7 +20,16 @@ export type ComparisonReport = {
   stats: { label: string; value: number; tone: ReportTone }[]
   extra: { label: string; value: string } | null
   rows: ReportRow[]
-  labels: { date: string; menu: string; menuPrice: string; receiptPrice: string; quantity: string; difference: string; items: string; korean: string }
+  labels: {
+    date: string
+    menu: string
+    menuPrice: string
+    receiptPrice: string
+    quantity: string
+    difference: string
+    items: string
+    korean: string
+  }
   advice: { korean: string; translation: string | null } | null
   note: string
   scope: string

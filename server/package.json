@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "start": "node index.mjs",
-  "test": "node --test menu-matching-rules.test.mjs"
-},
+    "start": "node index.mjs",
+    "test": "node --test menu-matching-rules.test.mjs"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

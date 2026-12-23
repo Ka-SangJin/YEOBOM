@@ -30,16 +30,10 @@ export type ComparisonResult = {
 }
 
 function normalizeName(name: string): string {
-  return name
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/\s+/g, '')
+  return name.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
 }
 
-export function exactMenuIndex(
-  menu: ScanResult,
-  receiptItem: ScanItem
-): number | null {
+export function exactMenuIndex(menu: ScanResult, receiptItem: ScanItem): number | null {
   const name = normalizeName(receiptItem.name)
 
   if (!name) return null
@@ -49,28 +43,19 @@ export function exactMenuIndex(
       item,
       index,
     }))
-    .filter(({ item }) =>
-      normalizeName(item.name) === name
-    )
+    .filter(({ item }) => normalizeName(item.name) === name)
 
-  return candidates.length === 1
-    ? candidates[0].index
-    : null
+  return candidates.length === 1 ? candidates[0].index : null
 }
 
 function getReceiptPrice(item: ScanItem): number | null {
   const calculatedPrice =
-    item.quantity !== null &&
-    item.quantity > 0 &&
-    item.lineTotal !== null
+    item.quantity !== null && item.quantity > 0 && item.lineTotal !== null
       ? item.lineTotal / item.quantity
       : null
 
   if (item.unitPrice !== null) {
-    if (
-      calculatedPrice !== null &&
-      Math.abs(item.unitPrice - calculatedPrice) > 0.01
-    ) {
+    if (calculatedPrice !== null && Math.abs(item.unitPrice - calculatedPrice) > 0.01) {
       return null
     }
 
@@ -83,18 +68,12 @@ function getReceiptPrice(item: ScanItem): number | null {
 export function comparePrices(
   menu: ScanResult,
   receipt: ScanResult,
-  choices: Record<number, number | null> = {}
+  choices: Record<number, number | null> = {},
 ): ComparisonResult[] {
   return receipt.items.map((receiptItem, index) => {
-    const menuIndex =
-      index in choices
-        ? choices[index]
-        : exactMenuIndex(menu, receiptItem)
+    const menuIndex = index in choices ? choices[index] : exactMenuIndex(menu, receiptItem)
 
-    const menuItem =
-      menuIndex !== null
-        ? menu.items[menuIndex]
-        : null
+    const menuItem = menuIndex !== null ? menu.items[menuIndex] : null
 
     const menuPrice = menuItem?.unitPrice ?? null
     const receiptPrice = getReceiptPrice(receiptItem)
@@ -124,33 +103,20 @@ export function comparePrices(
     return {
       ...base,
       difference,
-      status:
-        Math.abs(difference) < 0.01
-          ? 'match'
-          : difference > 0
-            ? 'higher'
-            : 'lower',
+      status: Math.abs(difference) < 0.01 ? 'match' : difference > 0 ? 'higher' : 'lower',
     }
   })
 }
 
 export function translatedItemName(
   item: Pick<ScanItem, 'name' | 'translations'>,
-  language: string
+  language: string,
 ): string {
-  const code = language
-    .toLowerCase()
-    .split('-')[0]
+  const code = language.toLowerCase().split('-')[0]
 
-  if (
-    code !== 'ko' &&
-    code !== 'en' &&
-    code !== 'ja' &&
-    code !== 'zh'
-  ) {
+  if (code !== 'ko' && code !== 'en' && code !== 'ja' && code !== 'zh') {
     return item.name
   }
 
-  return item.translations?.[code]?.trim()
-    || item.name
+  return item.translations?.[code]?.trim() || item.name
 }

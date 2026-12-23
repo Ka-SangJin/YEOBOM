@@ -6,7 +6,9 @@
   background: #f7f9f6;
   color: #142b27;
 }
-.fp-home-app .fp-evidence-source .reference-source { margin-top: 8px; }
+.fp-home-app .fp-evidence-source .reference-source {
+  margin-top: 8px;
+}
 .fp-home-app .fp-evidence-tags {
   display: flex;
   align-items: center;
