@@ -780,6 +780,17 @@ function App() {
           <Info size={18} />
           <span>{t('privacy')}</span>
         </div>
+        <footer
+          className="yeobom-copyright"
+          style={{
+            padding: '20px 12px',
+            textAlign: 'center',
+            fontSize: '12px',
+            opacity: 0.65,
+          }}
+        >
+          © 2026 YEOBOM · Ka Sang Jin. All rights reserved.
+        </footer>
       </main>
     </div>
   )

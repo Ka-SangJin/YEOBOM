@@ -148,3 +148,15 @@ node evaluate-menu-matching.mjs
 ## 개발자
 
 - GitHub: [Ka-SangJin](https://github.com/Ka-SangJin)
+
+
+## License
+
+Copyright (c) 2026 Ka Sang Jin.
+All rights reserved.
+
+Unauthorized copying, modification, redistribution,
+or commercial use is prohibited without prior written permission.
+
+See [LICENSE](./LICENSE) for details.
+Third-party components retain their respective licenses.
