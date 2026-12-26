@@ -160,3 +160,18 @@ or commercial use is prohibited without prior written permission.
 
 See [LICENSE](./LICENSE) for details.
 Third-party components retain their respective licenses.
+## Third-Party Licenses
+
+Third-party software remains subject to its respective licenses.
+
+- [Frontend software notices](./THIRD_PARTY_FRONTEND.txt)
+- [Backend software notices](./server/THIRD_PARTY_BACKEND.txt)
+- [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small)
+- [Xenova Multilingual E5 Small](https://huggingface.co/Xenova/multilingual-e5-small)
+- [Gemini API Terms](https://ai.google.dev/gemini-api/terms)
+- [Korea Consumer Agency - Price Information](https://www.price.go.kr/)
+- [Good Price Stores - Public Data Portal](https://www.data.go.kr/data/3045247/fileData.do)
+
+The proprietary license of YEOBOM does not override
+the licenses or usage terms of third-party components.
+
